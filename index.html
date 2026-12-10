@@ -1,0 +1,787 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wear n Wake Jacket</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky header with sleep reminder strip; left rail on desktop, bottom rail on phones; Home = 3D jacket stage + side cards. */
+:root{
+--bg:#f2f5f9;--sf:#ffffff;--sf2:#e8eef5;--ink:#0e1620;--mute:#566275;--line:#d8e0ea;
+--ac:#1c98d5;--hot:#e0691a;--ok:#0f8a63;--warn:#b87305;--bad:#cf372f;
+--ac-t:color-mix(in srgb,var(--ac) 66%,#000);
+--ac-s:color-mix(in srgb,var(--ac) 12%,var(--sf));
+--stg1:#ffffff;--stg2:#e3ebf5;
+--r:14px;--zs:1;--gap:16px;--pad:18px;
+--sh:0 1px 2px #0e162012,0 10px 28px #0e16200d;
+--fd:'Poppins',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#09101a;--sf:#111a27;--sf2:#1a2536;--ink:#e8eef6;--mute:#93a2b6;--line:#243247;
+--hot:#ff8a3d;--ok:#35c996;--warn:#e8a93a;--bad:#ff6b61;
+--ac-t:color-mix(in srgb,var(--ac) 62%,#fff);--stg1:#1a2740;--stg2:#0c1320;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{
+--bg:#09101a;--sf:#111a27;--sf2:#1a2536;--ink:#e8eef6;--mute:#93a2b6;--line:#243247;
+--hot:#ff8a3d;--ok:#35c996;--warn:#e8a93a;--bad:#ff6b61;
+--ac-t:color-mix(in srgb,var(--ac) 62%,#fff);--stg1:#1a2740;--stg2:#0c1320;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+html{font-size:calc(16px*var(--zs))}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 .9375rem/1.5 var(--fb);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--sf)}
+h1,h2,h3,h4{font-family:var(--fd);margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1380px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--sf);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.05rem var(--fd);letter-spacing:.02em;background:none;border:0;padding:0}
+.brand svg{width:34px;height:34px;flex:none}
+.brand small{display:block;font:500 .62rem var(--fb);letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.top-r{display:flex;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:var(--sf2);font:600 .76rem var(--fb);white-space:nowrap;border:0;color:var(--ink)}
+.pill .d{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.pill.bad .d{background:var(--bad)}
+.tipbar{display:flex;gap:9px;align-items:center;padding-block:7px;border-top:1px solid var(--line);font-size:.8rem;color:var(--mute);min-height:34px}
+.tipbar svg{flex:none;color:var(--ac-t)}
+.tipbar span{min-width:0}
+.tipbar b{color:var(--ink);font-weight:600}
+/* shell */
+.shell{display:grid;grid-template-columns:208px minmax(0,1fr);gap:26px;padding-block:22px 40px}
+.shell.landing{grid-template-columns:minmax(0,1fr)}.shell.landing nav{display:none}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 104px);align-self:start;display:flex;flex-direction:column;gap:3px}
+nav button{display:flex;align-items:center;gap:11px;border:0;background:none;padding:9px 12px;border-radius:calc(var(--r)*.7);font:500 .88rem var(--fb);color:var(--mute);text-align:left;position:relative}
+nav button svg{width:19px;height:19px;flex:none}
+nav button:hover{background:var(--sf2);color:var(--ink)}
+nav button[aria-current=page]{background:var(--ac-s);color:var(--ac-t);font-weight:600}
+nav .lk{margin-left:auto;font-size:.62rem;font-weight:700;letter-spacing:.06em;color:var(--bad);text-transform:uppercase}
+nav button.locked{opacity:.5}
+main{min-width:0;outline:0}
+@media(max-width:899px){
+ .shell{grid-template-columns:minmax(0,1fr);padding-bottom:96px;gap:0}
+ nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:35;flex-direction:row;overflow-x:auto;background:var(--sf);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));gap:2px;scrollbar-width:none}
+ nav button{flex:0 0 auto;flex-direction:column;gap:3px;min-width:70px;font-size:.66rem;padding:6px 6px;text-align:center}
+ nav .lk{position:absolute;top:2px;right:6px;margin:0;font-size:.55rem}
+ .pill .t{display:none}
+}
+/* basics */
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin-bottom:var(--gap)}
+.ph h2{font-size:1.55rem}.ph p{color:var(--mute);max-width:62ch;margin-top:4px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad);box-shadow:var(--sh);min-width:0}
+.card>h3,.ct{font-size:.98rem;margin-bottom:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ct small,.sub{font:400 .78rem var(--fb);color:var(--mute)}
+.stack{display:grid;gap:var(--gap);min-width:0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:var(--gap)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:var(--gap)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:calc(var(--r)*.7);border:1.5px solid var(--line);background:var(--sf);font-weight:600;font-size:.86rem;min-height:40px}
+.btn:hover{border-color:var(--ac)}
+.btn.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.primary:hover{background:color-mix(in srgb,var(--ac) 86%,#000)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.ghost{background:none}
+.btn.sm{padding:5px 11px;min-height:32px;font-size:.78rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font:600 .72rem var(--fb);background:var(--sf2);color:var(--mute);white-space:nowrap}
+.chip.ok{background:color-mix(in srgb,var(--ok) 15%,var(--sf));color:var(--ok)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 17%,var(--sf));color:var(--warn)}
+.chip.hot{background:color-mix(in srgb,var(--hot) 17%,var(--sf));color:var(--hot)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 15%,var(--sf));color:var(--bad)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;background:var(--sf2);border-radius:calc(var(--r)*.75)}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:calc(var(--r)*.55);font:600 .78rem var(--fb);color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px #0003}
+.sw{display:flex;align-items:center;gap:12px;cursor:pointer;padding:6px 0}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .tr{width:40px;height:23px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.sw .tr::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px #0004}
+.sw input:checked+.tr{background:var(--ac)}.sw input:checked+.tr::after{transform:translateX(17px)}
+.sw input:focus-visible+.tr{outline:3px solid var(--ac);outline-offset:2px}
+.sw .sl{font-weight:500;display:flex;flex-direction:column;gap:1px}.sw small{color:var(--mute);font-size:.76rem;font-weight:400}
+.rg{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:8px 0}
+.rg label{font-weight:500;font-size:.86rem}.rg output{font:600 .84rem var(--fb);font-variant-numeric:tabular-nums;color:var(--ac-t)}
+.rg input{grid-column:1/-1;width:100%;accent-color:var(--ac);margin:4px 0}
+select,input[type=time],input[type=text]{background:var(--sf);border:1.5px solid var(--line);border-radius:calc(var(--r)*.6);padding:7px 10px;min-height:38px;max-width:100%}
+.mut{color:var(--mute)}
+.bar{height:8px;border-radius:99px;background:var(--sf2);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--ac);transition:width .4s}
+.bar.ok i{background:var(--ok)}.bar.warn i{background:var(--warn)}.bar.bad i{background:var(--bad)}
+/* alerts + toast */
+#alerts{display:grid;gap:8px;margin-bottom:var(--gap)}
+.al{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:calc(var(--r)*.8);font-size:.86rem;background:color-mix(in srgb,var(--warn) 14%,var(--sf));border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line))}
+.al.bad{background:color-mix(in srgb,var(--bad) 12%,var(--sf));border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.al svg{width:19px;height:19px;flex:none}.al .btn{margin-left:auto}
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;font-size:.84rem;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){#toast{bottom:28px}}
+/* 3D stage */
+.stagebox{position:relative;height:clamp(350px,62vh,640px);border-radius:var(--r);background:radial-gradient(ellipse at 50% 42%,var(--stg1) 28%,var(--stg2));border:1px solid var(--line);overflow:hidden;touch-action:none;cursor:grab}
+.stagebox:active{cursor:grabbing}
+#stage3d{position:absolute;inset:0}
+#stage3d canvas{width:100%;height:100%;display:block}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;pointer-events:auto;font:600 .72rem var(--fb);color:var(--ink);transform:translate(-9px,-9px)}
+.pin i{width:18px;height:18px;border-radius:50%;border:3px solid var(--pc,var(--ok));background:var(--sf);box-shadow:0 0 0 4px color-mix(in srgb,var(--pc,var(--ok)) 22%,transparent);flex:none}
+.pin b{background:color-mix(in srgb,var(--sf) 92%,transparent);border:1px solid var(--line);padding:2px 8px;border-radius:8px;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.pin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 9px),-9px)}
+.pin.on b{border-color:var(--ac);color:var(--ac-t)}
+.pin.on i{transform:scale(1.2)}
+.pin.bd{--pc:var(--bad)}.pin.wn{--pc:var(--warn)}
+.vhint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 .66rem var(--fb);letter-spacing:.25em;color:var(--mute);pointer-events:none;text-transform:uppercase}
+.nogl{display:grid;place-items:center;height:100%;color:var(--mute);padding:20px;text-align:center}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.tb .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* welcome */
+.welcome{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:34px;align-items:center;padding-block:14px}
+@media(max-width:899px){.welcome{grid-template-columns:minmax(0,1fr)}.w-stage{order:-1}}
+.eyebrow{font:600 .74rem var(--fb);letter-spacing:.22em;text-transform:uppercase;color:var(--ac-t);margin-bottom:12px}
+.welcome h1{font-size:clamp(1.9rem,4.6vw,3.1rem);line-height:1.1}
+.lead{font-size:1.06rem;color:var(--mute);margin:16px 0 22px;max-width:56ch}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+.note{padding:16px 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--sf)}
+.note h3{font-size:.95rem;margin-bottom:5px;display:flex;gap:8px;align-items:center}
+.note p{font-size:.86rem;color:var(--mute)}
+.note.sl{background:color-mix(in srgb,var(--hot) 9%,var(--sf));border-color:color-mix(in srgb,var(--hot) 35%,var(--line))}
+.note.sl h3{color:var(--hot)}
+.note.ty h3{color:var(--ac-t)}
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:14px 0 0;list-style:none}
+.pillrow li{background:var(--ac-s);color:var(--ac-t);padding:7px 14px;border-radius:99px;font-weight:600;font-size:.8rem}
+.pillrow li:nth-child(2){background:color-mix(in srgb,var(--hot) 12%,var(--sf));color:var(--hot)}
+/* home */
+.home{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--gap);align-items:start}
+@media(max-width:1099px){.home{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.kpi{background:var(--sf);border:1px solid var(--line);border-radius:calc(var(--r)*.85);padding:12px 14px;min-width:0}
+.kpi small{display:block;color:var(--mute);font-size:.74rem;font-weight:500}
+.kpi b{font:700 1.45rem var(--fd);font-variant-numeric:tabular-nums}.kpi b u{text-decoration:none;font:500 .72rem var(--fb);color:var(--mute);margin-left:3px}
+.gauge{width:100%;max-width:260px;margin:0 auto;display:block}
+.gauge .bg{fill:none;stroke:var(--sf2);stroke-width:13;stroke-linecap:round}
+.gauge .fg{fill:none;stroke:var(--gc,var(--ok));stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .5s,stroke .3s}
+.gauge text{fill:var(--ink);font-family:var(--fd)}
+.lv-ok{--gc:var(--ok)}.lv-warn{--gc:var(--warn)}.lv-hot{--gc:var(--hot)}.lv-bad{--gc:var(--bad)}
+.gnum{font:700 2.2rem var(--fd)}
+.stopbtn{width:100%;min-height:50px;font-size:.98rem}
+.stopbtn.live{animation:pls 1s infinite}
+@keyframes pls{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--bad) 30%,transparent)}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.86rem;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+/* charts */
+.chart{position:relative;margin-top:6px}
+.chart svg{width:100%;height:110px;display:block;overflow:visible}
+.chart .ln{fill:none;stroke:var(--cc,var(--ac));stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.chart .bl{stroke:var(--mute);stroke-dasharray:4 4;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.6}
+.chart .gd{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.chart .ep{fill:var(--cc,var(--ac));stroke:var(--sf);stroke-width:2}
+.chart .y{position:absolute;right:0;font:500 .66rem var(--fb);color:var(--mute);font-variant-numeric:tabular-nums}
+.chart .y.t{top:-2px}.chart .y.b{bottom:-2px}
+.cbig{font:700 1.6rem var(--fd);font-variant-numeric:tabular-nums}.cbig u{text-decoration:none;font:500 .76rem var(--fb);color:var(--mute);margin-left:4px}
+.tw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.tbl th{text-align:left;font:600 .72rem var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border:0}
+/* steps */
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:calc(var(--r)*.8);background:var(--sf);counter-increment:s;align-items:start}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ac-s);color:var(--ac-t);font:700 .84rem var(--fd)}
+.steps li.done{opacity:.6}.steps li.done::before{content:"\2713";background:var(--ok);color:#fff}
+.steps label{display:flex;gap:10px;cursor:pointer;align-items:flex-start}.steps input{margin-top:4px;accent-color:var(--ok)}
+.steps b{display:block;font-weight:600}.steps span{color:var(--mute);font-size:.84rem}
+.callout{padding:12px 16px;border-radius:calc(var(--r)*.8);background:color-mix(in srgb,var(--warn) 12%,var(--sf));border:1px solid color-mix(in srgb,var(--warn) 38%,var(--line));font-size:.86rem}
+/* calibration */
+.cal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}
+@media(max-width:899px){.cal{grid-template-columns:minmax(0,1fr)}}
+.posture{width:100%;max-height:300px;display:block}
+.posture .bk{stroke:var(--ac);stroke-width:8;stroke-linecap:round;fill:none}
+.posture .gh{stroke:var(--mute);stroke-width:5;stroke-linecap:round;fill:none;stroke-dasharray:2 9;opacity:.8}
+.posture .hd{fill:var(--sf);stroke:var(--ac);stroke-width:5}
+.posture .gd{fill:none;stroke:var(--mute);stroke-width:5;stroke-dasharray:2 9;opacity:.8}
+.posture .bike{stroke:var(--line);stroke-width:5;stroke-linecap:round;fill:none}
+.posture .arm{stroke:var(--ac);opacity:.5;stroke-width:6;stroke-linecap:round;fill:none}
+.stepper{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.stepper span{padding:4px 12px;border-radius:99px;background:var(--sf2);color:var(--mute);font:600 .74rem var(--fb)}
+.stepper span.on{background:var(--ac);color:#fff}.stepper span.dn{background:color-mix(in srgb,var(--ok) 18%,var(--sf));color:var(--ok)}
+.ring{width:130px;height:130px;flex:none}
+.ring circle{fill:none;stroke-width:11}.ring .a{stroke:var(--sf2)}.ring .b{stroke:var(--rc,var(--ac));stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring text{fill:var(--ink);font:700 1.5rem var(--fd);text-anchor:middle}
+.ring text.u{font:500 .68rem var(--fb);fill:var(--mute)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{width:38px;height:38px;border-radius:50%;border:3px solid var(--sf);box-shadow:0 0 0 1.5px var(--line);background:var(--c)}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}
+.mrow .mi{width:38px;height:38px;border-radius:10px;background:var(--sf2);display:grid;place-items:center;color:var(--ac-t)}
+.mrow .mi svg{width:20px;height:20px}
+.mrow.sel{background:var(--ac-s);border-radius:10px}
+.mrow small{color:var(--mute)}
+.mrow .acts{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scanbar{margin:10px 0}
+.pat{width:100%;height:34px;display:block}.pat path{fill:none;stroke:var(--hot);stroke-width:2;vector-effect:non-scaling-stroke}
+.zch{display:flex;flex-wrap:wrap;gap:6px}
+.zch button{border:1.5px solid var(--line);background:var(--sf);border-radius:99px;padding:4px 11px;font:600 .74rem var(--fb);color:var(--mute)}
+.zch button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.ll{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.ll li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.86rem}.ll li:last-child{border:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root[data-calm="1"] *{animation:none!important;transition:none!important}
+.chart .epd{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--cc,var(--ac));border:2px solid var(--sf);transform:translate(-50%,-50%);pointer-events:none}
+.chart svg{height:120px}
+.cal .rg{margin:10px 0 0}
+.top .tipbar b{margin-right:4px}
+.kpi u{text-decoration:none;font:500 .72rem var(--fb);color:var(--mute);margin-left:4px}
+.kpi b u{margin-left:3px}
+
+</style>
+<div id="app">
+<header class="top"><div class="wrap">
+ <div class="top-row">
+  <button class="brand" data-act="go" data-arg="welcome" aria-label="Wear n Wake Jacket, halaman sambutan">
+   <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--ac)"/><path d="M8 24c3.5 0 3.5-9 7-9s3.5 14 7 14 3.5-14 7-14 3.5 9 6 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -1)"/></svg>
+   <span>Wear n Wake<small>Jacket</small></span>
+  </button>
+  <div class="top-r"><span class="pill" id="p-conn"><i class="d"></i><span class="t" id="p-conn-t">Mode simulasi</span></span><span class="pill num" id="p-bat">--%</span></div>
+ </div>
+ <div class="tipbar" id="tipbar"></div>
+</div></header>
+<div class="wrap"><div class="shell" id="shell"><nav id="nav" aria-label="Menu utama"></nav><main id="view" tabindex="-1"></main></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+</div>
+<div id="stage3d"><canvas id="c" aria-label="Model 3D jaket. Geser untuk memutar."></canvas><div id="pins"></div><div class="vhint" id="vhint"></div></div>
+<script>
+let route='welcome';
+const ENGINE=(function(){
+const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:true,alpha:true});
+if(!gl)return null;
+const V=(a,b)=>a.map((v,i)=>v+b[i]),S=(a,b)=>a.map((v,i)=>v-b[i]),M=(a,k)=>a.map(v=>v*k),D=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],N=a=>M(a,1/(Math.hypot(...a)||1));
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o}
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(35633,'attribute vec3 p,n;uniform mat4 P;uniform vec3 o;uniform vec2 r;varying vec3 vn;void main(){float c=r.x,s=r.y;vec3 q=p+o;q=vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z);vn=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);gl_Position=P*vec4(q,1.);}'));
+gl.attachShader(pr,sh(35632,'precision mediump float;uniform vec3 col;uniform float e,al;varying vec3 vn;void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;float d=max(dot(n,normalize(vec3(-.5,.65,.6))),0.);float d2=max(dot(n,normalize(vec3(.8,.1,.3))),0.);float rim=pow(1.-abs(n.z),3.);float sp=pow(max(dot(n,normalize(vec3(-.3,.45,.85))),0.),18.);vec3 c=col*(.62+.75*d+.2*d2)+vec3(.13,.15,.18)*rim+sp*.1;gl_FragColor=vec4(mix(c,col,e),al);}'));
+gl.linkProgram(pr);gl.useProgram(pr);
+const L=k=>gl.getUniformLocation(pr,k),uP=L('P'),uo=L('o'),ur=L('r'),uc=L('col'),ue=L('e'),ua=L('al');
+const ap=gl.getAttribLocation(pr,'p'),an=gl.getAttribLocation(pr,'n');gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(an);
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function mesh(d,col,e=0){const b=gl.createBuffer();gl.bindBuffer(34962,b);gl.bufferData(34962,new Float32Array(d),35044);return{b,c:d.length/6,col:hex(col),e}}
+function grid(f,nu,nv){const d=[];const P=(u,v)=>f(u,v);const nm=(u,v)=>{const h=1e-3,a=S(P(u+h,v),P(u-h,v)),b=S(P(u,Math.min(1,v+h)),P(u,Math.max(0,v-h)));return N(X(a,b))};
+for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const q=[[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]];for(const[a,b]of q){const u=a/nu,v=b/nv;d.push(...P(u,v),...nm(u,v))}}return d}
+const lerpT=(T,y)=>{if(y<=T[0][0])return T[0];for(let i=1;i<T.length;i++)if(y<=T[i][0]){let t=(y-T[i-1][0])/(T[i][0]-T[i-1][0]);return T[i].map((v,k)=>T[i-1][k]+(v-T[i-1][k])*t)}return T[T.length-1]};
+const TS=[[-1.55,.84,.38],[-1,.82,.38],[0,.84,.41],[.55,.92,.43],[.9,.95,.37],[1.08,.82,.31],[1.2,.62,.28],[1.3,.3,.23]],EX=2.7;
+const se=(c,k)=>Math.sign(c)*Math.pow(Math.abs(c),2/k);
+const torso=(y,t,g=0)=>{const[,a,b]=lerpT(TS,y);return[(a+g)*se(Math.sin(t),EX),y,(b+g)*se(Math.cos(t),EX)]};
+function surf(x,y,s){const[,a,b]=lerpT(TS,y),z=s*b*Math.pow(Math.max(0,1-Math.pow(Math.abs(x/a),EX)),1/EX);return[x,y,z]}
+const col=(u,y,g=0)=>{const t=u*Math.PI*2,k=1-(y-1.22)*.22;return[(.35*k+g)*Math.sin(t),y,(.28*k+g)*Math.cos(t)]};
+function spline(P,t){const n=P.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i,p=k=>P[Math.max(0,Math.min(n,k))];return[0,1,2].map(c=>{const a=p(i-1)[c],b=p(i)[c],d=p(i+1)[c],e=p(i+2)[c];return .5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f)})}
+const arm=s=>[[s*.64,.87,0],[s*.95,.59,0],[s*1.17,.05,0],[s*1.36,-.62,.02],[s*1.52,-1.16,.04]];
+const armR=t=>.275-.095*t;
+function tube(P,R,t0,t1,g=0){return(u,v)=>{const t=t0+(t1-t0)*v,c=spline(P,t),h=.002,T=N(S(spline(P,Math.min(1,t+h)),spline(P,Math.max(0,t-h)))),A=N(X(T,[0,0,1])),B=N(X(A,T)),r=R(t)+g,q=u*Math.PI*2;return V(c,V(M(A,Math.cos(q)*r),M(B,Math.sin(q)*r)))}}
+const body=[];const add=(f,c,nu=64,nv=24,e=0)=>body.push(mesh(grid(f,nu,nv),c,e));
+add((u,v)=>torso(-1.55+2.85*v,u*Math.PI*2),'#2b313c',80,50);
+add((u,v)=>[(.3*v+.001*(1-v))*Math.sin(u*6.2832),1.3-.005*v,(.23*v)*Math.cos(u*6.2832)],'#14181f',40,2);
+add((u,v)=>torso(-1.76+.22*v,u*6.2832,-.012+(Math.floor(u*150)%2)*.008),'#222833',300,2);
+add((u,v)=>torso(-1.42+.11*v,u*6.2832,.008),'#c3cad3',80,2,.35);
+add((u,v)=>col(u,1.22+.42*v),'#303744',56,8);
+add((u,v)=>col(u,1.64-.4*v,-.035),'#6d7785',56,4);
+for(const s of[-1,1]){const P=arm(s);add(tube(P,armR,0,1),s<0?'#343b47':'#262c36',40,48);
+ add(tube(P,armR,.66,.73,.008),'#c3cad3',40,3,.35);
+ const E=[P[4],[s*1.575,-1.33,.045],[s*1.63,-1.49,.05]];add(tube(E,t=>.175-.012*t,0,1),'#20252f',40,6);
+ for(let i=0;i<20;i++){const q=i/20;add((u,v)=>tube(E,t=>.178-.012*t,0,1)(q+u*.022,v),'#3a4250',2,6)}
+ add((u,v)=>{const p=tube(E,t=>.12,0,1)(u,1);return V(S(p,E[2]).map(x=>x*v),E[2])},'#0e1116',30,2);
+ /* pocket */
+ add(tube([surf(s*.58,-.82,1),surf(s*.47,-1.05,1),surf(s*.36,-1.28,1)].map(p=>V(p,[0,0,.006])),()=>.018,0,1),'#0b0d11',10,12)}
+/* zipper */
+add((u,v)=>{const y=-1.75+2.99*v;return V(surf((u-.5)*.05,Math.max(y,-1.55),1),[0,Math.min(0,y+1.55),.012])},'#11141a',2,40);
+add((u,v)=>col((u-.5)*.025,1.22+.34*v,.008),'#11141a',2,6);
+function ball(p,r){return grid((u,v)=>{const a=u*6.2832,b=(v-.5)*3.1416;return V(p,[r*Math.cos(b)*Math.sin(a),r*Math.sin(b),r*Math.cos(b)*Math.cos(a)])},8,6)}
+for(let y=-1.7;y<1.2;y+=.06){const p=V(surf(0,Math.max(y,-1.55),1),[0,Math.min(0,y+1.55),.022]);body.push(mesh(ball(p,.014),'#cfd6df'))}
+body.push(mesh(grid((u,v)=>{const a=u*6.2832;return[.035*Math.sin(a),1.2-.17*v,.47-.0*v+.012*Math.cos(a)-.02*(1-v)*2]},12,2),'#d7dde6'));
+/* modules */
+function frame(n){n=N(n);const r=N(X([0,1,0],n));return[r,X(n,r),n]}
+function box(p,n,w,h,d,c,e=0){const[r,u,f]=frame(n),k=.35;return mesh(grid((a,b)=>{const t=a*6.2832,ph=(b-.5)*3.1416,x=se(Math.cos(ph),1/k*.9+1)*se(Math.sin(t),5)*w/2,y=se(Math.cos(ph),1/k*.9+1)*se(Math.cos(t),5)*h/2,z=se(Math.sin(ph),4)*d/2;return V(p,V(M(r,x),V(M(u,y),M(f,z))))},40,16),c,e)}
+function frameLines(p,n,w,h){const[r,u]=frame(n),d=[];const c=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];for(let j=0;j<6;j+=1){const t=(j+.5)/6,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;d.push(...ball(V(p,V(M(r,x*w/2),M(u,y*h/2))),.011))}}return mesh(d,'#35e0a0',1)}
+const mods=[],hatch=[];
+const curve=(p,n)=>{ /* point on a patch that hugs the jacket */
+ n=N(n);const[rt,up]=frame(n),collar=p[1]>1.22,cuff=Math.abs(p[0])>1.4;
+ return(x,y,g)=>{if(collar){const k=1-(p[1]+y-1.22)*.22,a=Math.atan2(p[0]/.35,p[2]/.28)+x/.31;return[(.35*k+g)*Math.sin(a),p[1]+y,(.28*k+g)*Math.cos(a)]}
+  if(!cuff){const s=n[2]>0?1:-1,[q,m]=sn(p[0]+x*s,p[1]+y,s);return V(q,M(m,g))}
+  return V(p,V(M(rt,x),V(M(up,y),M(n,g-.004))))}};
+function zipper(p,n,w,h){const F=curve(p,n),W=w+.13,H=h+.13;
+ const edge=t=>{const L=2*(W+H);let d=((t%1)+1)%1*L;if(d<W)return[-W/2+d,H/2];d-=W;if(d<H)return[W/2,H/2-d];d-=H;if(d<W)return[W/2-d,-H/2];return[-W/2,-H/2+d-W]};
+ const tape=[],teeth=[];for(let i=0;i<64;i++){const q=edge(i/64);tape.push(...ball(F(q[0],q[1],.006),.021));teeth.push(...ball(F(q[0],q[1],.024),.007))}
+ const lining=mesh(grid((u,v)=>F((u-.5)*W,(v-.5)*H,.006+0*u),14,14),'#5d6a7c');
+ const base=mesh(grid((u,v)=>F((u-.5)*w*.92,(v-.5)*h*.92,.013),8,8),'#303846');
+ const mag=[];for(const i of[-1,1])for(const j of[-1,1])mag.push(...ball(F(i*w*.3,j*h*.3,.016),.022));
+ const flaps=[];for(let k=0;k<=10;k++){const an=k/10*2.5;flaps.push(mesh(grid((u,v)=>{const d=v*H,q=F((u-.5)*W,-H/2+d*Math.max(0,Math.cos(an)),.014);const nn=N(n);return V(q,V(M(nn,d*Math.sin(an)*.45),[0,-d*Math.max(0,-Math.cos(an))*.75,0]))},10,10),'#3a4352'))}
+ const pulls=[];for(let k=0;k<=20;k++){const q=edge(k/20*.98);pulls.push(mesh(ball(F(q[0],q[1],.045),.028),'#ff9a3d',.45))}
+ return{tape:mesh(tape,'#0c0f14'),teeth:mesh(teeth,'#59e6ff',.8),lining,base,mag:mesh(mag,'#d9a93a',.4),flaps,pulls}}
+function module(k,p,n,w,h,motor){n=N(n);const[r,u]=frame(n),q=V(p,M(n,.035)),parts=[box(q,n,w,h,.07,'#e4e9f0')],f=V(q,M(n,.04));
+ if(motor){parts.push(box(f,n,w*.55,h*.55,.025,'#20252e'),box(V(f,M(n,.014)),n,w*.25,h*.25,.02,'#ff8a2e',1))}
+ else if(k==5){parts.push(box(V(f,M(r,-.09)),n,.19,.14,.02,'#141c26'),box(V(f,V(M(r,.11),M(u,.04))),n,.15,.075,.02,'#2fd883',1),box(V(f,M(u,-.1)),n,.17,.035,.02,'#1b222c'),box(V(f,V(M(r,-.09),M(n,.012))),n,.13,.018,.012,'#3cf09a',1),box(V(f,V(M(r,.14),M(u,-.09))),n,.025,.025,.02,'#2fd883',1))}
+ else{parts.push(box(f,n,w*.65,h*.55,.025,'#17202b'),box(V(f,V(M(n,.014),M(r,k==1?-.03:0))),n,.045,.045,.02,k==1?'#35e58b':'#2b8fd8',1));if(k==1)parts.push(box(V(f,V(M(n,.014),M(r,.035))),n,.035,.035,.02,'#ff5f4a',1))}
+ hatch.push(zipper(p,n,w,h));
+ const back=[];for(const i of[-1,1])for(const j of[-1,1])back.push(...ball(V(q,V(M(r,i*w*.3),V(M(u,j*h*.3),M(n,-.04)))),.02));parts.push(mesh(back,'#d9a93a',.4));
+ mods.push({k,p:V(q,M(n,.06)),n,parts,motor,r,u,w,h,ring:motor?[0,1].map(i=>{const d=[];for(const s of[-1,1])for(let a=-.7;a<=.7;a+=.14){const R=.15+i*.065;d.push(...ball(V(f,V(M(r,s*Math.cos(a)*R),M(u,Math.sin(a)*R))),.012))}return mesh(d,'#f58228',1)}):0})}
+const sn=(x,y,s)=>{const a=surf(x,y,s),h=.01,du=S(surf(x+h,y,s),surf(x-h,y,s)),dv=S(surf(x,y+h,s),surf(x,y-h,s));let n=N(X(du,dv));if(n[2]*s<0)n=M(n,-1);return[a,n]};
+const cp=(u,y)=>[col(u,y,.008),[Math.sin(u*6.2832),0,Math.cos(u*6.2832)]];
+const ap_=(s,t,z)=>{const c=spline(arm(s),t);return[V(c,[0,0,z*(armR(t)+.012)]),[0,0,z]]};
+const neck=cp(-.12,1.43),ppg=[[-1.575,-1.32,.225],N([-.15,0,1])];
+module(2,...neck,.17,.12);module(1,...ppg,.18,.13);
+const mf=[-.5,.5].map(x=>sn(x,.8,1)),mb=[-.5,.5].map(x=>sn(x,.52,-1)),mn=cp(.5,1.44),imu=sn(0,.45,-1),ctl=sn(0,-.62,-1);
+for(const m of[...mf,...mb,mn])module(4,...m,.17,.17,1);
+module(3,...imu,.32,.22);module(5,...ctl,.52,.34);
+/* cables */
+const dots=[],conns=[];
+function cable(list){const P=list.map(a=>a[0]),Ns=list.map(a=>a[1]);let len=0;for(let i=1;i<P.length;i++)len+=Math.hypot(...S(P[i],P[i-1]));const c=Math.round(len/.055);
+ for(let i=1;i<c;i++){const t=i/c,p=spline(P,t),j=Math.round(t*(P.length-1)),n=N(Ns[j]);dots.push({m:mesh(ball(p,.013),'#55dcff',1),n,i})}
+ const t=.45,p=spline(P,t),n=N(Ns[Math.round(t*(P.length-1))]),T=N(S(spline(P,t+.02),spline(P,t-.02))),s=N(X(n,T));
+ for(const d of[-.035,.035]){const q=V(p,V(M(T,d),M(n,.012)));conns.push({n,m:mesh(grid((a,b)=>{const g=a*6.2832,h=(b-.5)*3.1416;return V(q,V(M(T,.028*se(Math.sin(h),5)),V(M(s,.036*se(Math.cos(h),3)*se(Math.sin(g),4)),M(n,.022*se(Math.cos(h),3)*se(Math.cos(g),4)))))},16,10),'#3ddc9c',.5)})}}
+const sl=[.08,.22,.38,.54,.7,.84,.95].map(t=>ap_(-1,t,1));
+cable([neck,cp(-.13,1.28),sn(-.38,1.12,1),sn(-.62,.99,1),...sl,ppg]);
+cable([mf[0],sn(-.34,1,1),neck]);cable([mf[1],sn(.36,1.05,1),sn(.16,1.18,1),cp(.12,1.3),cp(0,1.34),neck]);
+cable([mn,cp(.5,1.28),sn(0,1.15,-1),sn(0,.88,-1),sn(0,.65,-1),imu]);
+cable([imu,sn(0,.1,-1),sn(0,-.2,-1),ctl]);
+for(const i of[0,1]){const s=i?1:-1;cable([mb[i],sn(s*.34,.46,-1),sn(s*.18,.43,-1),imu]);
+ cable([ctl,sn(s*.42,-.5,-1),sn(s*.68,-.2,-1),ap_(s,.45,-1),ap_(s,.6,-1),ap_(s,.76,-1),ap_(s,.93,-1)])}
+/* theta */
+const th=[];for(let i=0;i<14;i+=1){const y=.53+i*.026;th.push(...ball(V(surf(.24,y,-1),[0,0,-.03]),i%2?.006:.011));th.push(...ball(V(surf(.24+i*.008,y,-1),[0,0,-.03]),.01))}
+body.push(mesh(th,'#2bb6ee',1));
+/* ---- renderer ---- */
+gl.enable(2929);gl.enable(3042);gl.blendFuncSeparate(770,771,1,771);
+function draw(m,o=[0,0,0],al=1){gl.bindBuffer(34962,m.b);gl.vertexAttribPointer(ap,3,5126,false,24,0);gl.vertexAttribPointer(an,3,5126,false,24,12);gl.uniform3fv(uo,o);gl.uniform3fv(uc,m.col);gl.uniform1f(ue,m.e);gl.uniform1f(ua,al);gl.drawArrays(4,0,m.c)}
+const rings=mods.map(m=>frameLines(V(m.p,M(m.n,.012)),m.n,m.w*1.5,m.h*1.5));
+mods.forEach(m=>m.c0=m.parts[0].col.slice());
+function setJacket(c){const k=f=>hex('#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join(''));
+ body[0].col=hex(c);body[6].col=k(.94);body[31].col=k(.88);body[4].col=k(.85);body[2].col=k(.8)}
+function render(p){
+ const t=p.t,c=Math.cos(p.yaw),s=Math.sin(p.yaw),W=cv.clientWidth,H=cv.clientHeight;
+ if(!W||!H)return null;
+ const dp=Math.min(2,devicePixelRatio||1);
+ if(cv.width!=Math.round(W*dp)||cv.height!=Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
+ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(16640);
+ const zo=p.zo,ex=p.ex,see=p.xr&&zo<.5&&ex<.04;
+ const depthOf=ex*.46+(-.115)*(1-zo)+.012*zo*(1-ex),cab=-.075*(1-zo)+.016*zo*(1-ex)+ex*.42;
+ const off=mods.map((m,i)=>{let o=M(m.n,depthOf);if(p.shake&&p.amp[i]>0)o=V(o,M(m.r,Math.sin(t*70)*.004*p.amp[i]));if(p.pulse===i)o=V(o,M(m.n,.012*Math.sin(t*10)));return o});
+ const asp=W/H,half=Math.max(1.95,(W<700?1.95:2.9)/asp)/(p.zoom*(1+.55*p.fk)),dist=9,f=dist/half,nr=3,fr=20;
+ const P=[f/asp,0,0,0, 0,f,0,0, 0,0,-(fr+nr)/(fr-nr),-1, 0,.065*f,(fr+nr)/(fr-nr)*dist-2*fr*nr/(fr-nr),dist];
+ if(p.fk>0&&p.focus>=0){const q=V(mods[p.focus].p,off[p.focus]);P[12]=-P[0]*(c*q[0]+s*q[2])*p.fk;P[13]=.065*f*(1-p.fk)-P[5]*q[1]*p.fk}
+ gl.uniformMatrix4fv(uP,false,P);gl.uniform2f(ur,c,s);
+ if(!see)body.forEach(m=>draw(m));
+ if(zo>.04)hatch.forEach(h=>{draw(h.lining);draw(h.base);draw(h.mag);draw(h.flaps[Math.round(zo*10)])});
+ dots.forEach(d=>{const w=Math.pow(.5+.5*Math.sin(t*6-d.i*.6),3);d.m.col=[.28+.55*w,.78+.2*w,.98];draw(d.m,M(d.n,cab))});
+ conns.forEach(d=>draw(d.m,M(d.n,cab)));
+ mods.forEach((m,i)=>{m.parts[0].col=(p.hc&&p.hc[i])||m.c0;m.parts.forEach(x=>draw(x,off[i]))});
+ mods.forEach((m,i)=>{const r=p.rc&&p.rc[i];if(r){rings[i].col=r.c;draw(rings[i],off[i],r.a)}});
+ if(see){gl.colorMask(false,false,false,false);body.forEach(m=>draw(m));gl.colorMask(true,true,true,true);gl.depthFunc(515);body.forEach(m=>draw(m,[0,0,0],.56));gl.depthFunc(513)}
+ hatch.forEach(h=>{draw(h.tape);draw(h.teeth);draw(h.pulls[Math.round(zo*20)])});
+ mods.forEach((m,i)=>{if(m.motor&&p.amp[i]>0&&zo<.5&&ex<.04)m.ring.forEach((g,j)=>draw(g,M(m.n,.025),Math.max(.12,Math.sin(t*7-j*1.6-(i%3)))*Math.min(1,.25+p.amp[i])))});
+ return mods.map((m,i)=>{const q=V(m.p,off[i]),x=c*q[0]+s*q[2],z=-s*q[0]+c*q[2],w=dist-z;return{x:((P[0]*x+P[12])/w+1)/2*W,y:(1-(P[5]*q[1]+P[13])/w)/2*H,nz:-s*m.n[0]+c*m.n[2]}})}
+return{render,setJacket,mods,n:mods.length,nx:i=>mods[i].n}
+
+})();
+/* ================= App core ================= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),rnd=a=>(Math.random()-.5)*2*a;
+const near=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a));
+const f1=(v,d=1)=>v==null||isNaN(v)?'—':v.toFixed(d);
+const pad2=n=>String(n).padStart(2,'0'),hms=d=>pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+const P_={home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',calib:'M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 100 8 4 4 0 000-8z',sensor:'M3 12h4l2.5-6 4 12 2.5-6H21',vib:'M4 8v8M8 5v14M12 9v6M16 5v14M20 8v8',batt:'M3 8h15v8H3zM20 11v2M6 11v2M9 11v2',health:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',mods:'M6 6h12v12H6zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3',guide:'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13',look:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6',moon:'M20 14a8 8 0 01-10.5-10A8 8 0 1020 14z',warn:'M12 3l10 18H2zM12 10v5M12 18h.01',stop:'M7 7h10v10H7z',sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',scan:'M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16',copy:'M8 8h11v12H8zM5 16V4h11'};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P_[n]}"/></svg>`;
+
+/* ---- persisted settings ---- */
+const KEY='wnw-jacket-v1';
+const DEF=()=>({set:{theme:'system',ac:'#1c98d5',jk:'#2b313c',fs:1,den:1,rad:14,calm:false,auto:false,cards:{status:true,sleep:true,demo:true,kpi:true}},
+ vib:{on:true,sens:1,maxSec:30,stages:[{th:35,int:35,pat:'denyut',zones:[4]},{th:60,int:65,pat:'cepat',zones:[2,3,4]},{th:80,int:100,pat:'stabil',zones:[0,1,2,3,4]}],zl:[80,80,80,80,80]},
+ calib:null,wash:{hrs:18.5,count:3,last:null},sleep:{h:7,remOn:true,rem:'22:00'}});
+const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a};
+let ST=DEF();try{merge(ST,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const getP=(p,o=ST)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const setP=(p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((a,k)=>a[k],ST)[l]=v};
+
+/* ---- constants ---- */
+const MD=[
+ {id:'neck',nm:'Sensor leher',t:'sensor',loc:'Kerah, sisi depan',fn:'Mendeteksi kepala mengangguk atau terkulai (head nodding).',ma:6,rs:12,sh:'Leher'},
+ {id:'ppg',nm:'Sensor nadi (PPG)',t:'sensor',loc:'Karet pergelangan tangan kanan',fn:'Membaca denyut nadi dan HRV pergelangan.',ma:9,rs:18,sh:'Nadi'},
+ {id:'m0',nm:'Motor getar 1',t:'motor',loc:'Bahu depan kanan',fn:'Getaran berjenjang untuk membangunkan.',ma:85,rs:9,sh:'Motor 1'},
+ {id:'m1',nm:'Motor getar 2',t:'motor',loc:'Bahu depan kiri',fn:'Getaran berjenjang untuk membangunkan.',ma:85,rs:9,sh:'Motor 2'},
+ {id:'m2',nm:'Motor getar 3',t:'motor',loc:'Bahu belakang kanan',fn:'Getaran berjenjang untuk membangunkan.',ma:85,rs:9,sh:'Motor 3'},
+ {id:'m3',nm:'Motor getar 4',t:'motor',loc:'Bahu belakang kiri',fn:'Getaran berjenjang untuk membangunkan.',ma:85,rs:9,sh:'Motor 4'},
+ {id:'m4',nm:'Motor getar 5',t:'motor',loc:'Tengkuk',fn:'Getaran berjenjang untuk membangunkan.',ma:85,rs:9,sh:'Motor 5'},
+ {id:'imu',nm:'Sensor punggung (IMU)',t:'sensor',loc:'Punggung atas',fn:'Membaca kemiringan dan gerak tubuh; mendeteksi postur bungkuk (θ).',ma:11,rs:14,sh:'IMU'},
+ {id:'ctl',nm:'Modul kontrol & baterai',t:'control',loc:'Punggung bawah',fn:'Mengolah data sensor, memicu getar, terhubung ke aplikasi (BLE).',ma:42,rs:6,sh:'Kontrol'}];
+const ZN=['Bahu depan kanan','Bahu depan kiri','Bahu belakang kanan','Bahu belakang kiri','Tengkuk'];
+const PAT={stabil:'Stabil',denyut:'Berdenyut',cepat:'Cepat',gelombang:'Gelombang',tiga:'Tiga kali'};
+const pat=(n,t)=>n==='stabil'?1:n==='denyut'?((t%.8)<.4?1:0):n==='cepat'?((t%.24)<.12?1:0):n==='gelombang'?.5+.5*Math.sin(t*Math.PI*2/1.6):((t%2)<.9&&Math.floor((t%2)/.15)%2===0?1:0);
+const TIPS=['Tidur 7–9 jam setiap malam. Jaket ini membantu, tetapi tidur yang cukup tetap perlindungan terbaik.','Mengantuk saat berkendara? Menepi di tempat aman dan istirahat 15–20 menit.','Hindari kafein sekitar 6 jam sebelum tidur supaya tidurmu lebih nyenyak.','Jam tidur yang teratur membuat tubuh lebih waspada saat berkendara.','Jauhkan ponsel 30 menit sebelum tidur agar lebih cepat terlelap.','Jangan memulai perjalanan jauh dalam keadaan kurang tidur.'];
+const PRESETS={lembut:{th:[40,65,85],it:[25,45,70]},standar:{th:[35,60,80],it:[35,65,100]},kuat:{th:[30,55,75],it:[50,80,100]},malam:{th:[30,55,75],it:[30,55,85]}};
+
+/* ---- runtime (simulated jacket) ---- */
+const R={t0:performance.now(),dr:.08,auto:false,pos:{neck:10,back:16},hr0:74,hr:74,hrv:46,neckRaw:10,backRaw:16,neckRel:0,backRel:0,sc:0,stage:0,vibOn:false,halt:false,haltAt:0,haltStage:0,snooze:0,stageStart:0,test:null,
+ bat:86,charging:false,saver:false,ser:{hr:[],hrv:[],neck:[],back:[],score:[],bat:[]},log:[],rec:false,csv:[],lastNod:0,slouchT:0,lastSlouch:0,
+ fault:Array(9).fill(0),scanAt:null,scanning:false,scanIdx:-1,scanned:false,
+ cal:{phase:0,chk:[false,false,false,false],samples:[],t0:0,res:null},washOpen:false,washChk:[false,false,false],guideTab:0,guideSel:2,guideDone:{},resetArm:false,batLow:0};
+function readRaw(t){const dr=route==='calib'?.03:R.dr,nod=Math.pow(Math.max(0,Math.sin(t*(.7+dr*.6))),3),fz=i=>R.fault[i]===1?3:1;
+ return{neck:R.pos.neck+dr*7+dr*dr*22*nod+rnd(.7*fz(0)),back:R.pos.back+dr*16+Math.sin(t*.4)*.8+rnd(.6*fz(7)),hr:R.hr0-dr*13+Math.sin(t*.35)*1.2+rnd(1*fz(1)),hrv:46+dr*26+rnd(2.5)}}
+for(let i=0;i<120;i++){const r=readRaw(i*.5);R.ser.hr.push(r.hr);R.ser.hrv.push(r.hrv);R.ser.neck.push(r.neck-10);R.ser.back.push(r.back-16);R.ser.score.push(rnd(2)+4);R.ser.bat.push(87-i*.008)}
+const logEv=(k,tx,v='')=>{R.log.unshift({d:new Date(),k,tx,v});if(R.log.length>80)R.log.pop()};
+logEv('sys','Aplikasi terhubung ke modul kontrol (simulasi)');
+const lvl=()=>{const th=ST.vib.stages.map(s=>s.th),s=R.sc;return s>=th[2]?['Sangat mengantuk','bad','lv-bad']:s>=th[1]?['Mengantuk','hot','lv-hot']:s>=th[0]?['Waspada','warn','lv-warn']:['Segar','ok','lv-ok']};
+const snoozed=()=>Date.now()/1000<R.snooze;
+function tick(){
+ const t=(performance.now()-R.t0)/1000,now=Date.now()/1000,cal=ST.calib||{neck:10,back:16,hr:74},ctl=R.fault[8]===2;
+ if(R.auto)R.dr+=R.vibOn?-.025:.006;R.dr=clamp(R.dr,.03,1);
+ const r=readRaw(t);R.neckRaw=r.neck;R.backRaw=r.back;R.hrRaw=r.hr;
+ R.hr=(R.fault[1]===2||ctl)?null:r.hr;R.hrv=R.hr==null?null:r.hrv;
+ R.neckRel=(R.fault[0]===2||ctl)?null:r.neck-cal.neck;R.backRel=(R.fault[7]===2||ctl)?null:r.back-cal.back;
+ const cs=[];if(R.neckRel!=null)cs.push([.4,clamp((R.neckRel-6)/26)]);if(R.backRel!=null)cs.push([.3,clamp((R.backRel-4)/18)]);if(R.hr!=null)cs.push([.3,clamp((cal.hr-R.hr-2)/12)]);
+ const w=cs.reduce((a,c)=>a+c[0],0),raw=w?cs.reduce((a,c)=>a+c[0]*c[1],0)/w*100*ST.vib.sens:0;
+ R.sc=clamp(R.sc*.6+raw*.4,0,100);
+ const th=ST.vib.stages.map(s=>s.th);let st=R.sc>=th[2]?3:R.sc>=th[1]?2:R.sc>=th[0]?1:0;
+ if(st<R.stage&&R.sc>th[R.stage-1]-4)st=R.stage;
+ if(!ST.vib.on||snoozed()||ctl)st=0;
+ if(R.halt&&(R.sc<th[0]-2||now-R.haltAt>120||st>R.haltStage))R.halt=false;
+ if(st!==R.stage){if(st>R.stage&&!R.halt)logEv('vib','Getaran tahap '+st+' aktif','skor '+Math.round(R.sc));R.stage=st;R.stageStart=now}
+ R.vibOn=R.stage>0&&!R.halt;
+ if(R.vibOn&&now-R.stageStart>ST.vib.maxSec){R.halt=true;R.haltAt=now;R.haltStage=R.stage;R.vibOn=false;logEv('vib','Getaran berhenti otomatis','batas '+ST.vib.maxSec+' dtk')}
+ if(R.neckRel!=null&&R.neckRel>16&&now-R.lastNod>3){R.lastNod=now;logEv('nod','Kepala mengangguk','+'+f1(R.neckRel)+'°')}
+ if(R.backRel!=null&&R.backRel>12){R.slouchT+=.5;if(R.slouchT>=4&&now-R.lastSlouch>20){R.lastSlouch=now;logEv('pos','Postur bungkuk','θ +'+f1(R.backRel)+'°')}}else R.slouchT=0;
+ let d=.02*(R.saver?.7:1)+(R.vibOn?.03:0);if(R.charging)d=-.07;R.bat=clamp(R.bat-d*.5,1,100);
+ const lowK=R.bat<=10?2:R.bat<=20?1:0;if(lowK>R.batLow)logEv('bat','Baterai rendah',Math.round(R.bat)+'%');R.batLow=R.charging?0:lowK;
+ const S=R.ser,push=(a,v,n=120)=>{a.push(v);if(a.length>n)a.shift()};
+ push(S.hr,R.hr);push(S.hrv,R.hrv);push(S.neck,R.neckRel);push(S.back,R.backRel);push(S.score,ctl?null:R.sc);
+ if(Math.floor(t*2)%10===0)push(S.bat,R.bat);
+ if(R.rec)R.csv.push([new Date().toISOString(),f1(R.hr),f1(R.hrv),f1(R.neckRel),f1(R.backRel),f1(R.sc,0),R.stage].join(','));
+ live();
+}
+function motorAmp(i,t){const mi=i-2;if(mi<0||mi>4||R.fault[i]===2||R.fault[8]===2)return 0;let a=0;
+ if(R.vibOn){const sc=ST.vib.stages[R.stage-1];if(sc&&sc.zones.includes(mi))a=sc.int/100*ST.vib.zl[mi]/100*pat(sc.pat,t)}
+ if(R.test&&R.test.m===mi&&performance.now()<R.test.until)a=Math.max(a,ST.vib.zl[mi]/100*pat('denyut',t));
+ return a*(R.fault[i]===1?.6:1)}
+/* ================= Views ================= */
+const V={};
+const btn=(l,act,arg='',k='',x='')=>`<button class="btn ${k}" data-act="${act}" data-arg="${arg}" ${x}>${l}</button>`;
+const seg=(path,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-act="set" data-path="${path}" data-val="${v}" aria-pressed="${String(getP(path))===String(v)}">${l}</button>`).join('')}</div>`;
+const sid=p=>p.replace(/\./g,'-');
+const sw=(p,l,sub)=>`<label class="sw"><input id="sw-${sid(p)}" type="checkbox" data-bind="${p}" ${getP(p)?'checked':''}><span class="tr"></span><span class="sl">${l}${sub?`<small>${sub}</small>`:''}</span></label>`;
+const rg=(p,min,max,step,l,u='')=>`<div class="rg"><label for="rg-${sid(p)}">${l}</label><output data-lbl="${p}" data-u="${u}">${getP(p)}${u}</output><input id="rg-${sid(p)}" type="range" min="${min}" max="${max}" step="${step}" value="${getP(p)}" data-bind="${p}" data-u="${u}"></div>`;
+const tbtn=(id,l,on)=>`<button class="btn sm" data-act="tg" data-arg="${id}" aria-pressed="${!!on}">${l}</button>`;
+const MST=[['Normal','chip ok'],['Perlu perhatian','chip warn'],['Rusak','chip bad']];
+const MICON={sensor:'sensor',motor:'vib',control:'mods'};
+const stateOf=i=>R.scanning&&i>R.scanIdx?null:R.fault[i];
+const nfault=()=>R.fault.filter(f=>f>0).length;
+
+V.welcome=()=>`<section class="welcome"><div>
+ <p class="eyebrow">Wear n Wake Jacket</p>
+ <h1>Selamat datang. Berkendaralah dengan waspada.</h1>
+ <p class="lead">Aplikasi pendamping jaketmu. Ia membaca nadi, gerak kepala, dan postur, lalu membangunkanmu dengan getaran sebelum kantuk menguasai perjalanan.</p>
+ <div class="cta">${ST.calib?btn('Lanjut ke beranda','go','home','primary'):btn('Mulai kalibrasi','go','calib','primary')}${btn('Baca panduan','go','guide')}</div>
+ <div class="g2"><div class="note ty"><h3>Terima kasih</h3><p>Terima kasih sudah memercayakan perjalananmu pada Wear n Wake Jacket. Keselamatanmu adalah alasan jaket ini dibuat.</p></div>
+ <div class="note sl"><h3>${ic('moon',18)}Jaga kualitas tidurmu</h3><p>Tidur 7–9 jam setiap malam. Jaket ini membantu menyadarkanmu, tetapi tidur yang cukup tetap perlindungan terbaik. Mengantuk? Menepi dan istirahat.</p></div></div>
+ </div><div class="w-stage"><div class="stagebox" id="slot"></div><ul class="pillrow"><li>Deteksi multi-sensor: nadi · kepala · postur</li><li>Peringatan getar berjenjang tanpa suara</li><li>Terhubung ke aplikasi via Bluetooth</li></ul></div></section>`;
+
+/* ---- calibration ---- */
+const postureSvg=()=>`<svg class="posture" viewBox="0 0 240 200" role="img" aria-label="Ilustrasi posisi duduk pengendara dari samping"><path class="bike" d="M25 160H118M118 160L150 120M150 120H190M135 150l6 40"/><path class="arm" id="pa"/><path class="gh" id="gb"/><path class="gd" id="gn"/><circle class="gd" id="gh" r="13"/><path class="bk" id="pb"/><path class="bk" id="pn" style="stroke-width:6"/><circle class="hd" id="ph" r="13"/></svg>`;
+function posture(back,neck){const rb=back*Math.PI/180,rn=(back+neck)*Math.PI/180,hip=[90,152],sh=[hip[0]+80*Math.sin(rb),hip[1]-80*Math.cos(rb)],nk=[sh[0]+26*Math.sin(rn),sh[1]-26*Math.cos(rn)],hd=[nk[0]+14*Math.sin(rn),nk[1]-14*Math.cos(rn)];return{hip,sh,nk,hd}}
+function updPosture(){if(!$('#pb'))return;const a=posture(R.backRaw,R.neckRaw),B=ST.calib||R.cal.res&&R.cal.res.ok&&R.cal.res,s=(id,d)=>$(id).setAttribute('d',d);
+ s('#pb',`M${a.hip}L${a.sh}`);s('#pn',`M${a.sh}L${a.nk}`);$('#ph').setAttribute('cx',a.hd[0]);$('#ph').setAttribute('cy',a.hd[1]);s('#pa',`M${a.sh}L150 120`);
+ if(B){const g=posture(B.back,B.neck);s('#gb',`M${g.hip}L${g.sh}`);s('#gn',`M${g.sh}L${g.nk}`);$('#gh').setAttribute('cx',g.hd[0]);$('#gh').setAttribute('cy',g.hd[1])}}
+const CHK=['Motor berhenti di tempat aman (jangan kalibrasi saat berkendara)','Jaket terpasang dan semua resleting tertutup rapat','Modul kontrol menyala dan terhubung ke aplikasi','Duduk di posisi berkendara yang biasa, pandangan lurus, tangan di stang'];
+function calSide(){const c=R.cal,res=c.res;
+ if(c.phase===0)return `<h3>1. Persiapan</h3><p class="mut" style="margin-bottom:10px">Centang semua syarat sebelum merekam.</p><div class="stack" style="gap:6px">${CHK.map((t,i)=>`<label class="sw"><input id="cchk${i}" type="checkbox" data-act="calchk" data-arg="${i}" ${c.chk[i]?'checked':''}><span class="tr"></span><span class="sl">${t}</span></label>`).join('')}</div><div class="row" style="margin-top:16px">${btn('Mulai rekam 8 detik','calrec','','primary',c.chk.every(Boolean)?'':'disabled')}</div><p class="sub" style="margin-top:12px">Kalibrasi ulang setiap ganti motor, ganti posisi duduk, atau saat jaket terasa bergeser.</p>`;
+ if(c.phase===1)return `<h3>2. Merekam posisi natural</h3><p class="mut" style="margin-bottom:12px">Duduk diam dan rileks. Jangan menggeser posisi sampai selesai.</p><div class="bar"><i id="cal-prog" style="width:0%"></i></div><p class="cbig" style="margin-top:10px"><span id="cal-count">8</span><u>detik tersisa</u></p><p class="sub" id="cal-live"></p>`;
+ return res.ok?`<h3>3. Hasil kalibrasi <span class="chip ok">Stabil</span></h3><dl class="kv" style="margin:12px 0"><dt>Sudut leher natural</dt><dd>${f1(res.neck)}°</dd><dt>Sudut punggung natural (θ)</dt><dd>${f1(res.back)}°</dd><dt>Nadi istirahat</dt><dd>${Math.round(res.hr)} bpm</dd><dt>Variasi gerak</dt><dd>±${f1(Math.max(res.sdN,res.sdB))}°</dd><dt>Jumlah sampel</dt><dd>${res.n}</dd></dl><div class="row">${btn('Simpan posisi natural','calsave','','primary')}${btn('Ulangi','calredo')}</div>`
+ :`<h3>3. Hasil kalibrasi <span class="chip bad">Tidak stabil</span></h3><div class="callout" style="margin:12px 0">Terlalu banyak gerakan saat merekam (variasi ±${f1(Math.max(res.sdN,res.sdB))}°). Duduk diam dan ulangi.</div>${btn('Ulangi','calredo','','primary')}`}
+V.calib=()=>{const cal=ST.calib,ph=R.cal.phase;return `<div class="ph"><div><h2>Kalibrasi posisi natural</h2><p>Langkah terpenting sebelum berkendara. Posisi duduk alamimu disimpan sebagai acuan, supaya sikap tubuh yang normal tidak dianggap tanda kantuk.</p></div>${cal?`<span class="chip ok">Terkalibrasi ${new Date(cal.ts).toLocaleDateString('id-ID')}</span>`:'<span class="chip bad">Belum dikalibrasi</span>'}</div>
+ <div class="stepper">${['Persiapan','Rekam posisi','Hasil'].map((s,i)=>`<span class="${i<ph?'dn':i===ph?'on':''}">${i+1}. ${s}</span>`).join('')}</div>
+ <div class="cal"><section class="card"><h3>Posisi tubuh saat ini <small>dibaca sensor</small></h3>${postureSvg()}<dl class="kv"><dt>Sudut leher</dt><dd data-v="c-neck">—</dd><dt>Sudut punggung (θ)</dt><dd data-v="c-back">—</dd><dt>Nadi</dt><dd data-v="c-hr">—</dd></dl>
+ <div class="callout" style="margin-top:12px"><b>Mode simulasi.</b> Geser untuk meniru posisi duduk. Pada jaket asli, nilai ini dibaca sensor.
+ <div class="rg"><label for="rp-neck">Sudut leher</label><output id="o-neck">${R.pos.neck}°</output><input id="rp-neck" type="range" min="-5" max="35" step="1" value="${R.pos.neck}" data-rpos="neck"></div>
+ <div class="rg"><label for="rp-back">Sudut punggung</label><output id="o-back">${R.pos.back}°</output><input id="rp-back" type="range" min="0" max="40" step="1" value="${R.pos.back}" data-rpos="back"></div></div></section>
+ <section class="card" id="cal-side">${calSide()}</section></div>`};
+
+/* ---- home ---- */
+const kpiT=(l,k,u)=>`<div class="kpi"><small>${l}</small><b data-v="${k}">—</b><u>${u}</u></div>`;
+V.home=()=>{const C=ST.set.cards,modes=[['ringkas','Ringkas'],['sensor','Sensor'],['vib','Getaran'],['batt','Baterai'],['mod','Modul']];
+ return `<div class="ph"><div><h2>Beranda</h2><p>Putar jaket 3D dan ketuk titik modul untuk melihat datanya.</p></div><div class="seg" role="group" aria-label="Data pada model 3D">${modes.map(([v,l])=>`<button data-act="dmode" data-arg="${v}" aria-pressed="${Y.mode===v}">${l}</button>`).join('')}</div></div>
+ <div class="home"><div class="stack"><div><div class="stagebox" id="slot"></div>
+ <div class="tb">${tbtn('auto','Putar otomatis',Y.auto)}${tbtn('xr','Tembus pandang',Y.xr)}${tbtn('zip',Y.zoT?'Tutup resleting':'Buka resleting',Y.zoT)}${tbtn('det',Y.exT?'Pasang modul':'Copot modul',Y.exT)}<span class="sp"></span>${btn('Depan','view','0','sm')}${btn('Belakang','view','1','sm')}${btn('Semua','view','all','sm')}${btn('＋','zoom','1','sm','aria-label="Perbesar"')}${btn('－','zoom','-1','sm','aria-label="Perkecil"')}</div></div>
+ ${C.kpi?`<div class="kpis">${kpiT('Nadi','hr','bpm')}${kpiT('Sudut leher','neck','° dari natural')}${kpiT('Punggung θ','back','° dari natural')}${kpiT('Baterai','bat','')}${kpiT('Modul normal','modok','')}</div>`:''}</div>
+ <aside class="stack">${C.status?statusCard():''}<section class="card" id="modcard"></section>${C.sleep?sleepCard():''}${C.demo?demoCard():''}</aside></div>`};
+const statusCard=()=>`<section class="card"><h3>Status kantuk<span class="sp"></span><span data-v="lvl" class="chip ok">Segar</span></h3>
+ <svg class="gauge lv-ok" id="gauge" viewBox="0 0 160 104" role="img" aria-label="Skor kantuk"><path class="bg" d="M12 90A68 68 0 0 1 148 90" pathLength="100"/><path class="fg" id="g-fg" d="M12 90A68 68 0 0 1 148 90" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><text x="80" y="78" text-anchor="middle" font-size="30" font-weight="700" data-v="score">0</text><text x="80" y="96" text-anchor="middle" font-size="9" style="fill:var(--mute);font-family:var(--fb)">skor kantuk 0–100</text></svg>
+ <p class="mut" style="text-align:center;font-size:.82rem;margin:2px 0 12px" data-v="vst">Siaga</p>
+ <button class="btn danger stopbtn" data-act="stop" data-needvib>${ic('stop',18)}Hentikan getaran</button>
+ <div class="row" style="margin-top:10px;justify-content:space-between">${btn('Jeda 10 menit','snooze','','sm ghost')}${btn('Atur getaran','go','vib','sm ghost')}</div></section>`;
+const sleepMsg=h=>h<6?['Kurang tidur. Hindari perjalanan jauh hari ini.','bad']:h<7?['Cukup, tetapi usahakan tidur lebih lama.','warn']:h<=9?['Bagus. Tidurmu sesuai anjuran 7–9 jam.','ok']:['Lebih dari cukup.','ok'];
+const sleepCard=()=>{const m=sleepMsg(ST.sleep.h);return `<section class="card"><h3>${ic('moon',18)}Kualitas tidur<span class="sp"></span><span class="chip ${m[1]}" id="sl-chip">${m[1]==='ok'?'Baik':m[1]==='warn'?'Cukup':'Kurang'}</span></h3>
+ <div class="row"><button class="btn sm" data-act="sleeph" data-arg="-0.5" aria-label="Kurangi jam tidur">−</button><b class="cbig" style="min-width:5.5rem;text-align:center"><span id="sl-h">${ST.sleep.h}</span><u>jam</u></b><button class="btn sm" data-act="sleeph" data-arg="0.5" aria-label="Tambah jam tidur">＋</button><span class="sub">tidur semalam</span></div>
+ <div class="bar ${m[1]}" style="margin:10px 0 6px"><i id="sl-bar" style="width:${clamp(ST.sleep.h/9)*100}%"></i></div><p class="sub" id="sl-msg">${m[0]}</p>
+ <div style="margin-top:8px">${sw('sleep.remOn','Pengingat tidur malam','Muncul di bilah atas aplikasi')}<div class="row" style="margin-top:4px"><label for="rem-time" class="sub">Waktu</label><input id="rem-time" type="time" value="${ST.sleep.rem}" data-bind="sleep.rem"></div></div></section>`};
+const demoCard=()=>`<section class="card"><h3>Mode demo<small>data simulasi</small></h3>
+ <div class="rg"><label for="dr">Tingkat kantuk pengendara</label><output id="dr-o">${Math.round(R.dr*100)}%</output><input id="dr" type="range" min="0" max="100" step="1" value="${Math.round(R.dr*100)}" data-dr></div>
+ <div class="row">${btn('Segar','drp','8','sm')}${btn('Ringan','drp','40','sm')}${btn('Berat','drp','85','sm')}</div>
+ <div style="margin-top:6px"><label class="sw"><input id="dr-auto" type="checkbox" data-act="drauto" ${R.auto?'checked':''}><span class="tr"></span><span class="sl">Perjalanan otomatis<small>Kantuk naik perlahan; getaran menurunkannya</small></span></label></div>
+ <p class="sub" style="margin-top:8px">Belum ada jaket yang tersambung. Semua pembacaan pada aplikasi ini disimulasikan.</p></section>`;
+function modCard(){const el=$('#modcard');if(!el)return;const i=Y.sel,m=MD[i];
+ el.innerHTML=`<h3>${ic(MICON[m.t],18)}${m.nm}<span class="sp"></span><span class="chip ok" data-v="mst">Normal</span></h3><p class="sub">${m.loc}</p><p style="margin:8px 0 10px;font-size:.86rem">${m.fn}</p>
+ <dl class="kv"><dt>Pembacaan</dt><dd data-v="mv">—</dd><dt>Respons</dt><dd data-v="mrs">${m.rs} ms</dd><dt>Arus siaga</dt><dd>${m.ma} mA</dd><dt>Dudukan magnet</dt><dd>${R.fault[i]===2?'Tidak terdeteksi':'Terkunci'}</dd></dl>
+ <div class="row" style="margin-top:12px">${m.t==='motor'?btn('Uji getar','test',i-2,'sm'):''}${btn('Pindai','scan1',i,'sm')}${btn('Panduan ganti','guidemod',i,'sm')}</div>`}
+
+/* ---- sensor ---- */
+const CH={score:{t:'Skor kantuk',u:'/100',c:'var(--hot)',min:0,max:100},hr:{t:'Denyut nadi',u:'bpm',c:'var(--bad)',min:50,max:100},hrv:{t:'HRV (RMSSD)',u:'ms',c:'var(--ok)',min:20,max:90},neck:{t:'Sudut leher',u:'° dari natural',c:'var(--ac)',min:-10,max:40,b:1},back:{t:'Sudut punggung (θ)',u:'° dari natural',c:'var(--ac)',min:-10,max:30,b:1}};
+const yp=(k,v)=>100-(v-CH[k].min)/(CH[k].max-CH[k].min)*100;
+const chartCard=k=>{const c=CH[k];let ex='';if(c.b)ex=`<line class="bl" x1="0" x2="300" y1="${yp(k,0)}" y2="${yp(k,0)}"/>`;if(k==='score')ex=ST.vib.stages.map(s=>`<line class="bl" x1="0" x2="300" y1="${100-s.th}" y2="${100-s.th}"/>`).join('');
+ return `<section class="card"><h3>${c.t}</h3><div class="cbig"><span data-v="${k==='score'?'score':k}">—</span><u>${c.u}</u></div><div class="chart" style="--cc:${c.c}"><span class="y t">${c.max}</span><span class="y b">${c.min}</span><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><line class="gd" x1="0" x2="300" y1="0" y2="0"/><line class="gd" x1="0" x2="300" y1="100" y2="100"/>${ex}<path class="ln" id="ch-${k}"/></svg><i class="epd" id="ep-${k}"></i></div><p class="sub">60 detik terakhir${k==='score'?' · garis putus = batas tahap getar':c.b?' · garis putus = posisi natural':''}</p></section>`};
+V.sensor=()=>`<div class="ph"><div><h2>Data sensor</h2><p>Pembacaan langsung dari sensor nadi, leher, dan punggung, relatif terhadap posisi natural hasil kalibrasi.</p></div>
+ <div class="row"><button class="btn" data-act="rec" id="recbtn" aria-pressed="${R.rec}">${R.rec?'Berhenti merekam':'Mulai merekam'}</button>${btn(ic('copy',16)+'Salin CSV','csv')}${btn('Hapus catatan','clrlog','','ghost')}</div></div>
+ <p class="sub" style="margin:-6px 0 12px" id="rec-n"></p><textarea id="csvbox" readonly hidden rows="6" style="width:100%;margin-bottom:12px" aria-label="Data CSV"></textarea>
+ <div class="g2">${['score','hr','hrv','neck','back'].map(chartCard).join('')}</div>
+ <section class="card" style="margin-top:var(--gap)"><h3>Catatan kejadian</h3><div class="tw"><table class="tbl"><thead><tr><th>Waktu</th><th>Kejadian</th><th>Nilai</th></tr></thead><tbody id="logbody"></tbody></table></div></section>`;
+function setLine(k){const a=R.ser[k],c=CH[k];if(!$('#ch-'+k))return;let d='',pen=false,last=null;const n=a.length;a.forEach((v,i)=>{if(v==null||isNaN(v)){pen=false;return}const x=i/(n-1)*300,y=clamp(yp(k,v),1,99);d+=(pen?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);pen=true;last=[x,y]});
+ $('#ch-'+k).setAttribute('d',d);const e=$('#ep-'+k);if(last){e.style.display='';e.style.left=last[0]/3+'%';e.style.top=last[1]+'%'}else e.style.display='none'}
+function logRows(){const b=$('#logbody');if(!b)return;const ch={nod:['chip warn','Kepala'],pos:['chip warn','Postur'],vib:['chip hot','Getar'],bat:['chip bad','Baterai'],mod:['chip bad','Modul'],sys:['chip','Sistem']};
+ b.innerHTML=R.log.slice(0,14).map(l=>`<tr><td class="num">${hms(l.d)}</td><td><span class="${ch[l.k][0]}">${ch[l.k][1]}</span> ${l.tx}</td><td class="num">${l.v}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Belum ada kejadian.</td></tr>'}
+
+/* ---- vibration ---- */
+const patPath=n=>{let d='';for(let x=0;x<=300;x+=1.5){d+=(x?'L':'M')+x+' '+(30-26*pat(n,x/100))}return d};
+const stageCard=i=>{const s=ST.vib.stages[i];return `<section class="card" id="stg${i}"><h3>Tahap ${i+1}<small>${['ringan','sedang','kuat'][i]}</small></h3>${rg(`vib.stages.${i}.th`,10,95,1,'Mulai saat skor ≥')}${rg(`vib.stages.${i}.int`,10,100,5,'Intensitas','%')}
+ <label class="sub" for="pt${i}">Pola getaran</label><br><select id="pt${i}" data-bind="vib.stages.${i}.pat">${Object.entries(PAT).map(([k,v])=>`<option value="${k}" ${s.pat===k?'selected':''}>${v}</option>`).join('')}</select>
+ <svg class="pat" id="pp${i}" viewBox="0 0 300 34" preserveAspectRatio="none" role="img" aria-label="Pratinjau pola getaran"><path d="${patPath(s.pat)}"/></svg>
+ <p class="sub" style="margin:6px 0">Motor yang aktif</p><div class="zch" id="zc${i}">${ZN.map((z,k)=>`<button data-act="zone" data-arg="${i}:${k}" aria-pressed="${s.zones.includes(k)}" title="${z}">Motor ${k+1}</button>`).join('')}</div></section>`};
+V.vib=()=>`<div class="ph"><div><h2>Getaran</h2><p>Atur kapan, di mana, dan seberapa kuat jaket membangunkanmu. Getaran naik bertahap mengikuti skor kantuk.</p></div></div>
+ <div class="g2"><section class="card"><h3>Kontrol cepat<span class="sp"></span><span data-v="vstc" class="chip ok">Siaga</span></h3>${sw('vib.on','Peringatan getar aktif','Matikan hanya bila kamu tidak berkendara')}
+ <button class="btn danger stopbtn" data-act="stop" data-needvib style="margin:10px 0">${ic('stop',18)}Hentikan getaran sekarang</button>
+ <div class="row">${btn('Jeda 10 menit','snooze','','sm')}${btn('Batalkan jeda','unsnooze','','sm ghost')}</div>
+ <p class="sub" style="margin-top:10px" data-v="snz"></p><p class="sub" style="margin-top:6px">Setelah dihentikan, getaran siaga lagi saat skor turun, setelah 2 menit, atau bila kantuk naik ke tahap lebih tinggi.</p></section>
+ <section class="card"><h3>Profil &amp; kepekaan</h3><div class="seg" role="group" aria-label="Profil getaran">${Object.keys(PRESETS).map(k=>`<button data-act="preset" data-arg="${k}" aria-pressed="false">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+ ${rg('vib.sens',.6,1.5,.05,'Kepekaan deteksi','×')}${rg('vib.maxSec',10,60,5,'Durasi getar maksimum',' dtk')}</section></div>
+ <div class="g3" style="margin-top:var(--gap)">${[0,1,2].map(stageCard).join('')}</div>
+ <section class="card" style="margin-top:var(--gap)"><h3>Kekuatan tiap motor</h3><div class="g2" style="gap:0 28px">${ZN.map((z,k)=>`<div><div class="rg" style="margin-bottom:2px"><label for="rg-vib-zl-${k}">Motor ${k+1} · ${z}</label><output data-lbl="vib.zl.${k}" data-u="%">${ST.vib.zl[k]}%</output><input id="rg-vib-zl-${k}" type="range" min="20" max="100" step="5" value="${ST.vib.zl[k]}" data-bind="vib.zl.${k}" data-u="%"></div>${btn('Uji getar','test',k,'sm')}</div>`).join('')}</div></section>`;
+
+/* ---- battery ---- */
+const C54=2*Math.PI*54;
+V.batt=()=>`<div class="ph"><div><h2>Baterai &amp; modul kontrol</h2><p>Kondisi daya modul kontrol yang terpasang di punggung bawah jaket.</p></div></div>
+ <div class="g2"><section class="card"><div class="row" style="gap:22px;flex-wrap:nowrap"><svg class="ring" viewBox="0 0 130 130" id="bring" role="img" aria-label="Persentase baterai"><circle class="a" cx="65" cy="65" r="54"/><circle class="b" id="bring-b" cx="65" cy="65" r="54" transform="rotate(-90 65 65)" stroke-dasharray="${C54}" stroke-dashoffset="0"/><text x="65" y="72" data-v="batn">86</text><text class="u" x="65" y="90">persen</text></svg>
+ <div style="min-width:0"><span class="chip ok" data-v="bst">Baik</span><p class="cbig" style="margin-top:8px"><span data-v="bleft">—</span></p><p class="sub">perkiraan sisa pemakaian</p></div></div>
+ <div style="margin-top:12px"><label class="sw"><input id="sw-charge" type="checkbox" data-act="charge" ${R.charging?'checked':''}><span class="tr"></span><span class="sl">Simulasi pengisian daya<small>Colok kabel pengisi magnetik</small></span></label><label class="sw"><input id="sw-saver" type="checkbox" data-act="saver" ${R.saver?'checked':''}><span class="tr"></span><span class="sl">Mode hemat daya<small>Frekuensi sensor diturunkan</small></span></label></div></section>
+ <section class="card"><h3>Modul kontrol</h3><dl class="kv"><dt>Koneksi aplikasi</dt><dd data-v="conn">—</dd><dt>Sinyal Bluetooth</dt><dd data-v="rssi">—</dd><dt>Tegangan baterai</dt><dd data-v="volt">—</dd><dt>Suhu modul</dt><dd data-v="temp">—</dd><dt>Firmware</dt><dd>v1.0 (konsep)</dd><dt>Siklus isi daya</dt><dd>38</dd></dl></section></div>
+ <div class="g2" style="margin-top:var(--gap)"><section class="card"><h3>Riwayat baterai</h3><div class="chart" style="--cc:var(--ok)"><span class="y t">100</span><span class="y b">0</span><svg viewBox="0 0 300 100" preserveAspectRatio="none"><line class="gd" x1="0" x2="300" y1="0" y2="0"/><line class="gd" x1="0" x2="300" y1="100" y2="100"/><line class="bl" x1="0" x2="300" y1="80" y2="80"/><path class="ln" id="ch-bat"/></svg><i class="epd" id="ep-bat"></i></div><p class="sub">Garis putus = batas baterai rendah (20%)</p></section>
+ <section class="card"><h3>Pemakaian daya</h3>${[['s','Sensor'],['b','Bluetooth'],['c','Modul kontrol'],['m','Motor getar']].map(([k,l])=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${l}</span><b class="num" data-v="pw-${k}">—</b></div><div class="bar"><i data-w="pw-${k}" style="width:0"></i></div></div>`).join('')}</section></div>`;
+
+/* ---- health ---- */
+const lc=v=>v>=80?'ok':v>=50?'warn':'bad';
+function healthBody(){const W=ST.wash,mod=R.fault.reduce((a,f)=>a+(f===0?96:f===1?62:8),0)/9,clean=clamp(1-W.hrs/40*.85)*100,fab=100-W.count*1.2,zip=96,mag=R.fault.some(f=>f===2)?78:94,con=97;
+ const tot=Math.round(.45*mod+.25*clean+.1*zip+.1*fab+.1*mag),need=W.hrs>=40;
+ const item=(l,v,t)=>`<li style="display:block"><div class="row" style="justify-content:space-between"><span>${l}</span><b class="num">${t||Math.round(v)+'%'}</b></div><div class="bar ${lc(v)}" style="margin-top:6px"><i style="width:${clamp(v/100)*100}%"></i></div></li>`;
+ const days=[1.5,2,.5,3,2.5,1,1.8],al=[2,0,3,1,4,1,2],dn=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+ return `<div class="g2"><section class="card"><div class="row" style="gap:20px;flex-wrap:nowrap"><svg class="ring" viewBox="0 0 130 130" style="--rc:var(--${lc(tot)})" role="img" aria-label="Skor kesehatan jaket"><circle class="a" cx="65" cy="65" r="54"/><circle class="b" cx="65" cy="65" r="54" transform="rotate(-90 65 65)" stroke-dasharray="${C54}" stroke-dashoffset="${C54*(1-tot/100)}"/><text x="65" y="72">${tot}</text><text class="u" x="65" y="90">dari 100</text></svg><div><h3 style="margin-bottom:4px">Skor kesehatan jaket</h3><p class="mut" style="font-size:.86rem">Gabungan kondisi modul, kebersihan, resleting, magnet, dan kain.</p></div></div>
+ <ul class="ll" style="margin-top:12px">${item('Modul elektronik',mod)}${item('Kebersihan jaket',clean)}${item('Resleting tahan air',zip)}${item('Dudukan magnet',mag)}${item('Konektor magnetik kabel',con)}${item('Kain &amp; karet',fab)}</ul></section>
+ <section class="card"><h3>Kebersihan &amp; pencucian<span class="sp"></span><span class="chip ${need?'bad':W.hrs>30?'warn':'ok'}">${need?'Perlu dicuci':W.hrs>30?'Segera dicuci':'Bersih'}</span></h3>
+ <p class="cbig num">${f1(W.hrs)}<u>jam pakai sejak dicuci terakhir</u></p><div class="bar ${need?'bad':W.hrs>30?'warn':'ok'}" style="margin:10px 0 6px"><i style="width:${clamp(W.hrs/40)*100}%"></i></div><p class="sub">Disarankan dicuci setiap 40 jam pakai · sudah dicuci ${W.count}× ${W.last?'· terakhir '+W.last:''}</p>
+ ${R.washOpen?`<div class="callout" style="margin:14px 0"><b>Sebelum mencuci, pastikan:</b>${['Semua modul sudah dilepas dari dudukan magnet','Semua kabel dan konektor sudah dilepas','Resleting kantong modul sudah ditutup'].map((t,i)=>`<label class="sw"><input id="wchk${i}" type="checkbox" data-act="washchk" data-arg="${i}" ${R.washChk[i]?'checked':''}><span class="tr"></span><span class="sl">${t}</span></label>`).join('')}<div class="row" style="margin-top:8px">${btn('Jaket sudah dicuci','washdone','','primary sm',R.washChk.every(Boolean)?'':'disabled')}${btn('Batal','washcancel','','sm ghost')}</div></div>`:`<div class="row" style="margin-top:14px">${btn('Tandai sudah dicuci','washopen','','primary')}${btn('Cara mencuci','go','guide','')}</div>`}
+ <button class="btn ghost sm" style="margin-top:10px" data-act="washadd">Demo: tambah 10 jam pakai</button></section></div>
+ <section class="card" style="margin-top:var(--gap)"><h3>Performa 7 hari terakhir<small>contoh data simulasi</small></h3><svg viewBox="0 0 320 130" width="100%" role="img" aria-label="Jam pakai dan jumlah peringatan tujuh hari">${days.map((h,i)=>`<rect x="${14+i*44}" y="${100-h*26}" width="22" height="${h*26}" rx="4" fill="var(--ac)"/><text x="${25+i*44}" y="118" text-anchor="middle" font-size="9" fill="var(--mute)">${dn[i]}</text><text x="${25+i*44}" y="${94-h*26}" text-anchor="middle" font-size="9" fill="var(--ink)" font-weight="600">${h}j</text>`).join('')}</svg>
+ <div class="row" style="gap:24px;margin-top:4px"><span class="sub"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--ac);margin-right:6px"></i>jam berkendara dengan jaket</span><span class="sub">Total peringatan getar: ${al.reduce((a,b)=>a+b,0)}</span></div></section>`}
+V.health=()=>`<div class="ph"><div><h2>Kesehatan &amp; kebersihan jaket</h2><p>Pantau kondisi jaket secara keseluruhan dan kapan waktunya dicuci.</p></div></div><div id="health-body">${healthBody()}</div>`;
+
+/* ---- modules ---- */
+const CAUSE={sensor:'Sinyal sensor tidak terbaca atau penuh gangguan. Periksa dudukan magnet dan konektor kabel, lalu ganti modul bila masih bermasalah.',motor:'Motor tidak menarik arus. Kabel atau konektor mungkin lepas, atau motor rusak. Ganti modul bila sudah dicek ulang.',control:'Modul kontrol tidak merespons. Aplikasi kehilangan koneksi Bluetooth. Periksa daya dan konektor, lalu ganti modul bila perlu.'};
+function modRow(i){const m=MD[i],s=stateOf(i),f=R.fault[i],sel=Y.sel===i;
+ const ms=s===null?'…':f===2?'—':(f===1?m.rs*4:m.rs)+' ms',ma=s===null?'…':f===2?'0 mA':(f===1?Math.round(m.ma*1.6):m.ma)+' mA';
+ return `<div class="mrow ${sel?'sel':''}"><div class="mi">${ic(MICON[m.t])}</div><div style="min-width:0"><b>${m.nm}</b><br><small>${m.loc}</small></div>${s===null?'<span class="chip">Memindai…</span>':`<span class="${MST[f][1]}">${MST[f][0]}</span>`}
+ <div class="acts"><small class="num">Respons ${ms} · Arus ${ma}</small><span class="sp"></span><label class="sub" for="fs${i}">Demo</label><select id="fs${i}" data-fault="${i}" aria-label="Simulasikan kondisi ${m.nm}">${['Normal','Perlu perhatian','Rusak'].map((n,k)=>`<option value="${k}" ${f===k?'selected':''}>${n}</option>`).join('')}</select>${btn('Lihat di 3D','see3d',i,'sm ghost')}</div>
+ ${f>0&&s!==null?`<div class="callout" style="grid-column:1/-1;margin-top:4px">${CAUSE[m.t]}<div style="margin-top:8px">${btn('Panduan ganti modul','guidemod',i,'sm primary')}</div></div>`:''}</div>`}
+function modsList(){const el=$('#mods-list');if(!el)return;el.innerHTML=MD.map((m,i)=>modRow(i)).join('');
+ const n=[0,1,2].map(k=>R.fault.filter(f=>f===k).length);$('#mods-sum').innerHTML=`<span class="chip ok">${n[0]} normal</span> <span class="chip warn">${n[1]} perlu perhatian</span> <span class="chip bad">${n[2]} rusak</span>`;
+ $('#scan-prog').style.width=R.scanning?(R.scanIdx+1)/9*100+'%':'0%';$('#scan-t').textContent=R.scanning?'Memindai '+MD[Math.min(8,R.scanIdx+1)].nm+'…':R.scanAt?'Pemindaian terakhir '+hms(R.scanAt):'Belum dipindai pada sesi ini';$('#scanbtn').disabled=R.scanning}
+V.mods=()=>`<div class="ph"><div><h2>Deteksi modul</h2><p>Aplikasi memeriksa setiap modul di dalam jaket. Modul yang rusak ditandai di sini dan di model 3D pada beranda.</p></div><div class="row">${btn(ic('scan',18)+'Pindai semua modul','scanall','','primary','id="scanbtn"')}</div></div>
+ <section class="card"><div class="row" style="justify-content:space-between"><div id="mods-sum"></div><span class="sub" id="scan-t"></span></div><div class="bar scanbar"><i id="scan-prog" style="width:0"></i></div><div id="mods-list"></div>
+ <p class="sub" style="margin-top:10px">Kolom Demo meniru kerusakan agar kamu bisa melihat peringatan dan perubahan di model 3D. Pada jaket asli, status ini terbaca otomatis.</p></section>`;
+
+/* ---- guide ---- */
+const G=[
+ ['Cara memakai',[['Cek daya modul','Pastikan baterai modul kontrol minimal 30% (lihat menu Baterai).'],['Nyalakan dan sambungkan','Nyalakan modul kontrol, lalu sambungkan aplikasi lewat Bluetooth.'],['Kenakan jaket','Pastikan karet pergelangan menempel di pergelangan tangan (sensor nadi) dan kerah pas di leher.'],['Tutup semua resleting','Tutup resleting jaket dan resleting tahan air tiap kantong modul sampai rapat.'],['Kalibrasi posisi natural','Duduk di posisi berkendara yang biasa dan lakukan kalibrasi. Ulangi setiap ganti motor atau posisi duduk.'],['Atur getaran','Pilih profil getaran dan uji tiap motor sebelum berangkat.'],['Saat getaran muncul','Anggap sebagai tanda untuk menepi dan istirahat. Tekan Hentikan getaran hanya setelah kamu berhenti dengan aman.'],['Setelah berkendara','Matikan modul kontrol dan isi daya bila baterai rendah.']],'Jaket adalah alat bantu. Ia tidak menggantikan tidur yang cukup dan istirahat saat lelah.'],
+ ['Cara mencuci',[['Matikan modul kontrol','Pastikan semua modul mati sebelum dilepas.'],['Buka resleting kantong modul','Buka resleting tahan air di tiap kantong modul dari luar jaket.'],['Lepas modul dari dudukan','Tarik modul untuk melepas dari dudukan magnet.'],['Lepas konektor dan kabel','Lepas konektor magnetik, lalu keluarkan semua kabel dari jaket.'],['Periksa kantong kosong','Pastikan tidak ada modul atau kabel tersisa, lalu tutup resleting.'],['Cuci jaket','Ikuti label perawatan pada jaket dan pilih pencucian yang lembut.'],['Keringkan sempurna','Jemur di tempat teduh sampai benar-benar kering sebelum modul dipasang.'],['Pasang kembali','Dekatkan modul ke dudukan magnet, sambungkan kabel, lalu pindai modul di aplikasi.']],'Modul dan kabel tidak boleh ikut dicuci. Lepas semuanya sebelum jaket terkena air.'],
+ ['Ganti modul',[['Catat modul yang bermasalah','Buka menu Modul dan lihat modul mana yang ditandai rusak beserta posisinya.'],['Matikan modul kontrol','Matikan daya sebelum melepas apa pun.'],['Buka resleting kantongnya','Buka resleting tahan air pada kantong modul yang rusak.'],['Lepas modul','Tarik modul dari dudukan magnet.'],['Lepas konektor kabel','Tarik konektor magnetik lurus dari modul.'],['Pasang modul pengganti','Dekatkan modul baru ke dudukan sampai magnet mengunci, lalu sambungkan konektor.'],['Tutup resleting','Tutup resleting tahan air sampai rapat.'],['Pindai dan uji','Nyalakan, pindai modul di aplikasi, lalu uji getar. Kalibrasi ulang bila sensor leher atau punggung diganti.']],'Gunakan modul pengganti yang sesuai dengan jenis dan posisi modul semula.']];
+const GTIP={sensor:'Untuk sensor, pastikan modul menempel pas pada dudukannya agar pembacaan akurat. Kalibrasi ulang setelah mengganti sensor leher atau punggung.',motor:'Untuk motor getar, jalankan Uji getar di menu Getaran setelah terpasang.',control:'Untuk modul kontrol, sambungkan ulang ke aplikasi dan periksa persentase baterai setelah terpasang.'};
+V.guide=()=>{const g=G[R.guideTab],done=R.guideDone[R.guideTab]||[],m=MD[R.guideSel];
+ return `<div class="ph"><div><h2>Panduan</h2><p>Langkah memakai, mencuci, dan mengganti modul jaket. Centang tiap langkah untuk menandai kemajuanmu.</p></div><div class="seg" role="tablist" aria-label="Topik panduan">${G.map((t,i)=>`<button role="tab" data-act="gtab" data-arg="${i}" aria-pressed="${R.guideTab===i}">${t[0]}</button>`).join('')}</div></div>
+ <div class="g2" style="align-items:start"><ol class="steps">${g[1].map((s,i)=>`<li class="${done[i]?'done':''}"><label><input id="gs${R.guideTab}-${i}" type="checkbox" data-act="gstep" data-arg="${i}" ${done[i]?'checked':''}><span><b>${s[0]}</b><span>${s[1]}</span></span></label></li>`).join('')}</ol>
+ <div class="stack"><div class="callout">${g[2]}</div>
+ ${R.guideTab===2?`<section class="card"><h3>Modul yang diganti</h3><label class="sub" for="gsel">Pilih modul</label><br><select id="gsel" data-gsel>${MD.map((x,i)=>`<option value="${i}" ${i===R.guideSel?'selected':''}>${x.nm} · ${x.loc}</option>`).join('')}</select><p style="margin-top:10px;font-size:.88rem">${GTIP[m.t]}</p>${R.fault[R.guideSel]>0?`<p style="margin-top:8px"><span class="${MST[R.fault[R.guideSel]][1]}">Modul ini ${MST[R.fault[R.guideSel]][0].toLowerCase()}</span></p>`:''}</section>`:''}
+ <section class="card"><h3>Peragakan di model 3D</h3><p class="mut" style="margin-bottom:12px;font-size:.88rem">Lihat resleting dibuka dan modul dicopot dari dudukan magnet.</p><div class="row">${btn('Buka resleting','demo3d','zip','sm')}${btn('Copot modul','demo3d','det','sm primary')}</div></section></div></div>`};
+
+/* ---- look ---- */
+const AC=[['#1c98d5','Biru'],['#0fa3a3','Teal'],['#16a974','Hijau'],['#ee7a26','Oranye'],['#c2417a','Magenta']],JK=[['#2b313c','Abu baja'],['#15181d','Hitam'],['#29456f','Biru malam'],['#3a5a40','Hijau zaitun'],['#a8501d','Oranye bata']];
+const sws=(p,a)=>`<div class="swatches" role="group">${a.map(([c,n])=>`<button style="--c:${c}" data-act="set" data-path="${p}" data-val="${c}" aria-pressed="${getP(p)===c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>`;
+V.look=()=>`<div class="ph"><div><h2>Tampilan aplikasi</h2><p>Sesuaikan tema, warna, ukuran teks, dan warna jaket 3D. Pengaturan disimpan di perangkat ini.</p></div></div>
+ <div class="g2"><section class="card"><h3>Tema &amp; warna</h3><p class="sub">Tema</p>${seg('set.theme',[['system','Ikuti sistem'],['light','Terang'],['dark','Gelap']])}<p class="sub" style="margin-top:14px">Warna aksen</p>${sws('set.ac',AC)}<p class="sub" style="margin-top:14px">Warna jaket 3D</p>${sws('set.jk',JK)}</section>
+ <section class="card"><h3>Bentuk &amp; ukuran</h3><p class="sub">Ukuran teks</p>${seg('set.fs',[[.92,'Kecil'],[1,'Sedang'],[1.12,'Besar']])}<p class="sub" style="margin-top:14px">Kerapatan tata letak</p>${seg('set.den',[[.75,'Ringkas'],[1,'Nyaman']])}<p class="sub" style="margin-top:14px">Sudut kartu</p>${seg('set.rad',[[4,'Tajam'],[14,'Sedang'],[24,'Bulat']])}</section>
+ <section class="card"><h3>Gerak &amp; 3D</h3>${sw('set.calm','Kurangi animasi','Menonaktifkan getaran visual dan transisi')}${sw('set.auto','Putar jaket otomatis di beranda')}</section>
+ <section class="card"><h3>Kartu di beranda</h3>${sw('set.cards.kpi','Ringkasan angka')}${sw('set.cards.status','Status kantuk')}${sw('set.cards.sleep','Kualitas tidur')}${sw('set.cards.demo','Mode demo')}</section></div>
+ <section class="card" style="margin-top:var(--gap)"><h3>Data aplikasi</h3><p class="mut" style="margin-bottom:12px;font-size:.88rem">Mengatur ulang akan menghapus kalibrasi, pengaturan getaran, dan tampilan yang tersimpan di perangkat ini.</p><div class="row">${btn('Atur ulang tampilan','resetlook')}${R.resetArm?btn('Ya, hapus semua data','resetall','','danger')+btn('Batal','resetcancel','','ghost'):btn('Hapus semua data','resetarm','','ghost')}</div></section>`;
+/* ================= Live, events, boot ================= */
+const CHB={min:0,max:100};CH.bat=CHB;
+const ROUTES=[['home','Beranda'],['calib','Kalibrasi'],['sensor','Data sensor'],['vib','Getaran'],['batt','Baterai'],['health','Kesehatan'],['mods','Modul'],['guide','Panduan'],['look','Tampilan']];
+const OPEN=['welcome','calib','guide','look'];
+const GL=ENGINE,STAGE=$('#stage3d');STAGE.remove();
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+const Y={yaw:-.35,target:null,zoom:1,zoomT:1,zo:0,zoT:0,ex:0,exT:0,fk:0,fkT:0,xr:true,sel:2,auto:false,mode:'ringkas',last:0};
+const calm=()=>ST.set.calm||RM.matches;
+let tipI=0,alertsCache='';
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+function applyLook(){const s=ST.set,r=document.documentElement;
+ if(s.theme==='system'){if(r.dataset.wnw){r.removeAttribute('data-theme');delete r.dataset.wnw}}else{r.setAttribute('data-theme',s.theme);r.dataset.wnw='1'}
+ r.style.setProperty('--ac',s.ac);r.style.setProperty('--zs',s.fs);r.style.setProperty('--r',s.rad+'px');r.style.setProperty('--gap',16*s.den+'px');r.style.setProperty('--pad',18*s.den+'px');r.dataset.calm=s.calm?'1':'0';
+ if(GL)GL.setJacket(s.jk)}
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+/* ---- values ---- */
+function modReading(i,t){const m=MD[i];if(R.fault[i]===2)return 'Tidak ada sinyal';
+ if(m.id==='neck')return f1(R.neckRel)+'° dari natural';if(m.id==='ppg')return Math.round(R.hr)+' bpm · HRV '+Math.round(R.hrv)+' ms';if(m.id==='imu')return 'θ '+f1(R.backRel)+'° dari natural';
+ if(m.id==='ctl')return 'Baterai '+Math.round(R.bat)+'% · BLE aktif';const a=motorAmp(i,t);return a>0?'Bergetar '+Math.round(a*100)+'%':'Siaga'}
+function vals(){const L=lvl(),f=R.fault,ctl=f[8]===2,t=performance.now()/1000,i=Y.sel,m=MD[i],S=R.ser;
+ const pw={s:34,b:R.saver?14:20,c:26,m:R.vibOn?22:3},tot=pw.s+pw.b+pw.c+pw.m,W={};for(const k in pw)W['pw-'+k]=Math.round(pw[k]/tot*100);
+ const bs=R.charging?['Mengisi daya','chip ok']:R.bat<=10?['Kritis','chip bad']:R.bat<=20?['Rendah','chip warn']:R.saver?['Hemat daya','chip ok']:['Baik','chip ok'];
+ const v={W,score:Math.round(R.sc)+'',lvl:L[0],lvl_c:'chip '+L[1],hr:R.hr==null?'—':Math.round(R.hr)+'',hrv:R.hrv==null?'—':Math.round(R.hrv)+'',neck:f1(R.neckRel),back:f1(R.backRel),bat:Math.round(R.bat)+'%',modok:f.filter(x=>x===0).length+'/9',
+  vst:R.vibOn?`Getaran tahap ${R.stage} aktif`:R.halt?'Getaran dihentikan sementara':!ST.vib.on?'Peringatan getar nonaktif':snoozed()?'Peringatan dijeda':ctl?'Modul kontrol terputus':'Siaga, memantau kondisimu',
+  vstc:R.vibOn?`Tahap ${R.stage} aktif`:R.halt?'Dihentikan':!ST.vib.on?'Nonaktif':snoozed()?'Dijeda':'Siaga',vstc_c:R.vibOn?'chip hot':R.halt||snoozed()||!ST.vib.on?'chip warn':'chip ok',
+  snz:snoozed()?'Jeda aktif sampai '+hms(new Date(R.snooze*1000)):'',
+  mst:MST[f[i]][0],mst_c:MST[f[i]][1],mv:modReading(i,t),mrs:f[i]===2?'—':(f[i]===1?m.rs*4:m.rs)+' ms',
+  batn:Math.round(R.bat)+'',bst:bs[0],bst_c:bs[1],bleft:ctl?'—':R.charging?'Mengisi':f1(R.bat/100*12)+' jam',conn:ctl?'Terputus':'Terhubung (simulasi)',rssi:ctl?'—':Math.round(-52+Math.sin(t/3)*4)+' dBm',volt:f1(3.3+R.bat/100*.9,2)+' V',temp:f1(31+(R.vibOn?3:0)+(R.charging?4:0),0)+' °C',
+  'c-neck':f1(R.neckRaw)+'°','c-back':f1(R.backRaw)+'°','c-hr':Math.round(R.hrRaw||74)+' bpm'};
+ for(const k in W)v[k]=W[k]+'%';return v}
+const pinTxt=(i,t)=>{const m=MD[i],f=R.fault[i],md=Y.mode;if(md==='ringkas')return m.sh;if(md==='mod')return MST[f][0];if(f===2&&md!=='batt')return 'Tidak ada sinyal';
+ if(md==='sensor'){if(m.id==='neck')return f1(R.neckRel)+'°';if(m.id==='ppg')return R.hr==null?'—':Math.round(R.hr)+' bpm';if(m.id==='imu')return 'θ '+f1(R.backRel)+'°';return m.t==='motor'?'—':'BLE'}
+ if(md==='vib')return m.t==='motor'?Math.round(motorAmp(i,t)*100)+'%':'—';return m.id==='ctl'?Math.round(R.bat)+'%':(f===2?0:m.ma)+' mA'};
+function alertsHTML(){const a=[],f=R.fault;
+ if(!ST.calib&&route!=='calib')a.push(['bad','warn','Posisi natural belum dikalibrasi. Kalibrasi dulu sebelum berkendara.',btn('Kalibrasi','go','calib','sm primary')]);
+ if(f[8]===2)a.push(['bad','warn','Koneksi ke modul kontrol terputus. Data dan getaran tidak aktif.',btn('Lihat modul','go','mods','sm')]);
+ else if(nfault())a.push([f.includes(2)?'bad':'','warn',nfault()+' modul bermasalah. Periksa dan ganti bila perlu.',btn('Lihat modul','go','mods','sm')]);
+ if(R.bat<=20&&!R.charging)a.push(['','batt','Baterai '+Math.round(R.bat)+'%. Isi daya sebelum berkendara.',btn('Baterai','go','batt','sm')]);
+ if(ST.wash.hrs>=40)a.push(['','health','Jaket sudah dipakai '+Math.round(ST.wash.hrs)+' jam dan perlu dicuci. Lepas semua modul dulu.',btn('Cara mencuci','go','guide','sm')]);
+ return a.map(x=>`<div class="al ${x[0]}" role="alert">${ic(x[1],19)}<span>${x[2]}</span>${x[3]}</div>`).join('')}
+function tipHTML(){const [hh,mm]=(ST.sleep.rem||'22:00').split(':').map(Number),d=new Date(),mins=d.getHours()*60+d.getMinutes(),late=ST.sleep.remOn&&(mins>=hh*60+mm||mins<240);
+ return ic('moon',16)+`<span>${late?'<b>Sudah malam.</b>Bersiap tidur supaya besok tetap waspada dan sehat.':'<b>Ingat tidur:</b>'+TIPS[tipI%TIPS.length]}</span>`}
+function live(){const v=vals(),t=performance.now()/1000;
+ $$('[data-v]').forEach(e=>{const k=e.dataset.v,x=v[k];if(x===undefined)return;if(e.textContent!==x)e.textContent=x;const c=v[k+'_c'];if(c&&e.getAttribute('class')!==c)e.setAttribute('class',c)});
+ $$('[data-w]').forEach(e=>{e.style.width=(v.W[e.dataset.w]||0)+'%'});
+ $$('[data-needvib]').forEach(b=>{b.disabled=!R.vibOn;b.classList.toggle('live',R.vibOn)});
+ $('#p-bat').textContent=v.bat+(R.charging?' · mengisi':'');const ctl=R.fault[8]===2;$('#p-conn').classList.toggle('bad',ctl);$('#p-conn-t').textContent=ctl?'Terputus':'Mode simulasi';
+ const al=alertsHTML(),ae=$('#alerts');if(ae&&al!==alertsCache){ae.innerHTML=al;alertsCache=al}else if(!ae)alertsCache='';
+ const g=$('#g-fg');if(g){g.style.strokeDashoffset=100-R.sc;g.style.opacity=R.sc<1?0:1;$('#gauge').setAttribute('class','gauge '+lvl()[2])}
+ const br=$('#bring-b');if(br){br.style.strokeDashoffset=C54*(1-R.bat/100);$('#bring').style.setProperty('--rc',R.bat<=10?'var(--bad)':R.bat<=20?'var(--warn)':'var(--ok)')}
+ if(route==='sensor'){['score','hr','hrv','neck','back'].forEach(setLine);logRows();const n=$('#rec-n');if(n)n.textContent=R.rec?'Merekam: '+R.csv.length+' baris data':'Perekaman mati. Tekan Mulai merekam untuk menyimpan data ke CSV.'}
+ if(route==='batt')setLine('bat');
+ if(route==='home')$$('.pin').forEach((p,i)=>{const b=p.lastChild,x=pinTxt(i,t);if(b.textContent!==x)b.textContent=x});
+ const kk=$('#sl-chip');
+}
+/* ---- routing ---- */
+function renderView(keep){const y=window.scrollY,main=$('#view');
+ main.innerHTML=(route==='welcome'?'':'<div id="alerts"></div>')+V[route]();alertsCache='';
+ $('#shell').classList.toggle('landing',route==='welcome');
+ const slot=$('#slot');if(slot){if(GL){slot.appendChild(STAGE);$('#pins').style.display=route==='home'?'':'none';$('#vhint').style.display=route==='home'?'':'none'}else slot.innerHTML='<div class="nogl">Perangkat ini tidak mendukung WebGL, jadi model 3D tidak bisa ditampilkan.</div>'}else if(STAGE.parentNode)STAGE.remove();
+ if(route==='home')modCard();if(route==='mods')modsList();if(route==='sensor'){logRows();['score','hr','hrv','neck','back'].forEach(setLine)}if(route==='batt')setLine('bat');if(route==='calib')updPosture();
+ $('#nav').innerHTML=ROUTES.map(([r,l])=>{const lock=!ST.calib&&!OPEN.includes(r);return `<button data-act="go" data-arg="${r}" ${route===r?'aria-current="page"':''} class="${lock?'locked':''}">${ic(r==='batt'?'batt':r)}<span>${l}</span>${r==='calib'&&!ST.calib?'<span class="lk">Wajib</span>':lock?'<span class="lk">Kunci</span>':''}</button>`}).join('');
+ live();if(keep)window.scrollTo(0,y);else window.scrollTo(0,0)}
+function setRoute(n){if(!V[n])n='welcome';if(!ST.calib&&!OPEN.includes(n)){n='calib';toast('Selesaikan kalibrasi dulu sebelum memakai fitur lain')}
+ const was=route;route=n;if(location.hash!=='#'+n){try{history.replaceState(null,'','#'+n)}catch(e){}}
+ if(n==='calib'&&was!=='calib'){R.cal.phase=0;R.cal.chk=[false,false,false,false];R.cal.res=null}
+ if(n==='welcome'){Y.auto=!calm();Y.fkT=0;Y.zoT=0;Y.exT=0;Y.target=null}
+ if(n==='home'&&was!=='home')Y.auto=ST.set.auto&&!calm();
+ renderView()}
+const go=n=>{if(location.hash==='#'+n)setRoute(n);else{try{location.hash=n}catch(e){setRoute(n)}}};
+window.addEventListener('hashchange',()=>setRoute(location.hash.slice(1)));
+/* ---- actions ---- */
+function pick(i){Y.sel=i;Y.target=near(Y.yaw,-Math.atan2(GL.nx(i)[0],GL.nx(i)[2]));Y.fkT=1;Y.auto=false;if(route==='home'){modCard();$$('.pin').forEach((p,k)=>p.classList.toggle('on',k===i));$$('[data-act=tg][data-arg=auto]').forEach(b=>b.setAttribute('aria-pressed','false'))}live()}
+const refreshHealth=()=>{const b=$('#health-body');if(b)b.innerHTML=healthBody()};
+function csvText(){return 'waktu,nadi_bpm,hrv_ms,leher_deg,punggung_deg,skor,tahap\n'+R.csv.join('\n')}
+const stat=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return[m,Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/a.length)]};
+const ACT={
+ go:el=>go(el.dataset.arg),
+ set:el=>{let v=el.dataset.val;const n=parseFloat(v);if(!isNaN(n)&&String(n)===v)v=n;setP(el.dataset.path,v);save();applyLook();renderView(true)},
+ dmode:el=>{Y.mode=el.dataset.arg;renderView(true)},
+ tg:el=>{const k=el.dataset.arg;if(k==='auto')Y.auto=!Y.auto;if(k==='xr')Y.xr=!Y.xr;if(k==='zip'){Y.zoT=Y.zoT?0:1;if(!Y.zoT)Y.exT=0}if(k==='det'){Y.exT=Y.exT?0:1;if(Y.exT)Y.zoT=1}renderView(true)},
+ view:el=>{const a=el.dataset.arg;Y.auto=false;if(a==='all')Y.fkT=0;else{Y.fkT=0;Y.target=near(Y.yaw,a==='0'?0:Math.PI)}renderView(true)},
+ zoom:el=>{Y.zoomT=clamp(Y.zoomT*(+el.dataset.arg>0?1.18:1/1.18),.6,2)},
+ pick:el=>pick(+el.dataset.arg),
+ stop:()=>{if(!R.vibOn)return;R.halt=true;R.haltAt=Date.now()/1000;R.haltStage=R.stage;R.vibOn=false;logEv('vib','Getaran dihentikan pengguna');toast('Getaran dihentikan');live()},
+ snooze:()=>{R.snooze=Date.now()/1000+600;logEv('vib','Peringatan dijeda 10 menit');toast('Peringatan dijeda 10 menit');tick()},
+ unsnooze:()=>{R.snooze=0;toast('Jeda dibatalkan');tick()},
+ test:el=>{R.test={m:+el.dataset.arg,until:performance.now()+2200};toast('Menguji motor '+(+el.dataset.arg+1))},
+ scanall:()=>{if(R.scanning)return;R.scanning=true;R.scanIdx=-1;modsList();const iv=setInterval(()=>{R.scanIdx++;modsList();if(R.scanIdx>=9){clearInterval(iv);R.scanning=false;R.scanAt=new Date();modsList();const b=nfault();logEv('sys','Pemindaian modul selesai',b?b+' bermasalah':'semua normal');toast(b?b+' modul perlu dicek':'Semua modul normal');live()}},420)},
+ scan1:el=>{const i=+el.dataset.arg;toast('Memindai '+MD[i].nm+'…');setTimeout(()=>toast(MD[i].nm+': '+MST[R.fault[i]][0]),900)},
+ guidemod:el=>{R.guideTab=2;R.guideSel=+el.dataset.arg;go('guide')},
+ see3d:el=>{const i=+el.dataset.arg;Y.sel=i;go('home');setTimeout(()=>pick(i),60)},
+ demo3d:el=>{Y.zoT=1;Y.exT=el.dataset.arg==='det'?1:0;Y.fkT=0;Y.auto=false;Y.target=near(Y.yaw,Math.PI);go('home')},
+ drp:el=>{R.dr=+el.dataset.arg/100;R.auto=false;$('#dr').value=R.dr*100;$('#dr-o').textContent=Math.round(R.dr*100)+'%';$('#dr-auto').checked=false},
+ drauto:el=>{R.auto=el.checked},
+ charge:el=>{R.charging=el.checked;live()},saver:el=>{R.saver=el.checked},
+ sleeph:el=>{ST.sleep.h=clamp(ST.sleep.h+ +el.dataset.arg,0,12);save();const h=ST.sleep.h,m=sleepMsg(h);$('#sl-h').textContent=h;$('#sl-bar').style.width=clamp(h/9)*100+'%';$('#sl-bar').parentNode.className='bar '+m[1];$('#sl-msg').textContent=m[0];const c=$('#sl-chip');c.className='chip '+m[1];c.textContent=m[1]==='ok'?'Baik':m[1]==='warn'?'Cukup':'Kurang'},
+ rec:()=>{R.rec=!R.rec;if(R.rec){R.csv=[];toast('Perekaman dimulai')}else toast('Perekaman berhenti: '+R.csv.length+' baris');renderView(true)},
+ csv:()=>{if(!R.csv.length){toast('Belum ada data. Mulai merekam dulu.');return}const txt=csvText(),box=$('#csvbox');box.value=txt;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('CSV disalin ke papan klip')).catch(()=>{box.hidden=false;box.select();toast('Salin teks CSV dari kotak di atas')})},
+ clrlog:()=>{R.log=[];logRows()},
+ preset:el=>{const p=PRESETS[el.dataset.arg];ST.vib.stages.forEach((s,i)=>{s.th=p.th[i];s.int=p.it[i]});save();renderView(true);toast('Profil '+el.dataset.arg+' diterapkan')},
+ zone:el=>{const[i,k]=el.dataset.arg.split(':').map(Number),z=ST.vib.stages[i].zones,x=z.indexOf(k);if(x>=0){if(z.length===1){toast('Minimal satu motor aktif');return}z.splice(x,1)}else z.push(k);save();el.setAttribute('aria-pressed',z.includes(k))},
+ calchk:el=>{R.cal.chk[+el.dataset.arg]=el.checked;const b=$('[data-act=calrec]');if(b)b.disabled=!R.cal.chk.every(Boolean)},
+ calrec:()=>{R.cal.phase=1;R.cal.samples=[];R.cal.t0=performance.now();renderView(true)},
+ calredo:()=>{R.cal.phase=0;R.cal.res=null;renderView(true)},
+ calsave:()=>{const r=R.cal.res;ST.calib={neck:r.neck,back:r.back,hr:r.hr,sdN:r.sdN,sdB:r.sdB,ts:Date.now()};save();R.sc=0;R.dr=.08;logEv('sys','Posisi natural dikalibrasi','leher '+f1(r.neck)+'° · θ '+f1(r.back)+'°');toast('Kalibrasi tersimpan. Selamat berkendara dengan aman.');go('home')},
+ washopen:()=>{R.washOpen=true;R.washChk=[false,false,false];refreshHealth()},
+ washchk:el=>{R.washChk[+el.dataset.arg]=el.checked;const b=$('[data-act=washdone]');if(b)b.disabled=!R.washChk.every(Boolean)},
+ washcancel:()=>{R.washOpen=false;refreshHealth()},
+ washdone:()=>{const W=ST.wash;W.hrs=0;W.count++;W.last=new Date().toLocaleDateString('id-ID');save();R.washOpen=false;refreshHealth();logEv('sys','Jaket dicuci','ke-'+W.count);toast('Dicatat. Pasang modul setelah jaket kering sempurna.')},
+ washadd:()=>{ST.wash.hrs+=10;save();refreshHealth()},
+ gtab:el=>{R.guideTab=+el.dataset.arg;renderView(true)},
+ gstep:el=>{const t=R.guideTab;(R.guideDone[t]=R.guideDone[t]||[])[+el.dataset.arg]=el.checked;el.closest('li').classList.toggle('done',el.checked)},
+ resetlook:()=>{ST.set=DEF().set;save();applyLook();renderView(true)},
+ resetarm:()=>{R.resetArm=true;renderView(true)},resetcancel:()=>{R.resetArm=false;renderView(true)},
+ resetall:()=>{try{localStorage.removeItem(KEY)}catch(e){}ST=DEF();R.resetArm=false;R.cal.res=null;R.fault.fill(0);applyLook();go('welcome');toast('Semua data dihapus')}};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a||a.disabled)return;const f=ACT[a.dataset.act];if(f)f(a,e)});
+function onInput(e){const el=e.target;
+ if(el.dataset.bind){const p=el.dataset.bind;let v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;setP(p,v);
+  const m=p.match(/^vib\.stages\.(\d)\.th$/);if(m){const s=ST.vib.stages;for(let i=1;i<3;i++)s[i].th=Math.max(s[i].th,s[i-1].th+5);s[2].th=Math.min(s[2].th,98);s.forEach((x,i)=>{const r=$('#rg-vib-stages-'+i+'-th');if(r)r.value=x.th;const o=$(`[data-lbl="vib.stages.${i}.th"]`);if(o)o.textContent=x.th})}
+  else $$(`[data-lbl="${p}"]`).forEach(o=>o.textContent=v+(o.dataset.u||''));
+  const pm=p.match(/^vib\.stages\.(\d)\.pat$/);if(pm)$('#pp'+pm[1]+' path').setAttribute('d',patPath(v));
+  save();if(p.startsWith('set.'))applyLook();if(p.startsWith('sleep.')){$('#tipbar').innerHTML=tipHTML()}return}
+ if(el.dataset.rpos){R.pos[el.dataset.rpos]=+el.value;$('#o-'+el.dataset.rpos).textContent=el.value+'°';return}
+ if(el.dataset.dr!==undefined){R.dr=+el.value/100;R.auto=false;$('#dr-o').textContent=el.value+'%';$('#dr-auto').checked=false;return}
+ if(el.dataset.gsel!==undefined){R.guideSel=+el.value;renderView(true);return}
+ if(el.dataset.fault!==undefined&&e.type==='change'){const i=+el.dataset.fault,n=+el.value;R.fault[i]=n;if(n>0)logEv('mod',MD[i].nm+(n===2?' rusak':' perlu perhatian'));else logEv('sys',MD[i].nm+' kembali normal');if(n===2)toast(MD[i].nm+' terdeteksi rusak');modsList();live()}}
+document.addEventListener('input',onInput);document.addEventListener('change',onInput);
+/* ---- 3D stage input ---- */
+const ptrs=new Map();let drag=false,pdist=0;
+STAGE.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX});drag=false});
+STAGE.addEventListener('pointermove',e=>{const o=ptrs.get(e.pointerId);if(!o)return;
+ if(ptrs.size===1){if(!drag&&Math.abs(e.clientX-o.sx)>5){drag=true;try{STAGE.setPointerCapture(e.pointerId)}catch(_){}Y.auto=false;Y.target=null;$$('[data-act=tg][data-arg=auto]').forEach(b=>b.setAttribute('aria-pressed','false'))}if(drag)Y.yaw+=(e.clientX-o.x)*.01;o.x=e.clientX;o.y=e.clientY}
+ else if(ptrs.size===2){o.x=e.clientX;o.y=e.clientY;const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pdist)Y.zoomT=clamp(Y.zoomT*d/pdist,.6,2);pdist=d}});
+const up=e=>{ptrs.delete(e.pointerId);pdist=0};STAGE.addEventListener('pointerup',up);STAGE.addEventListener('pointercancel',up);
+STAGE.tabIndex=0;STAGE.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){Y.auto=false;Y.target=near(Y.yaw,Y.yaw-.4)}if(e.key==='ArrowRight'){Y.auto=false;Y.target=near(Y.yaw,Y.yaw+.4)}});
+const pinsEl=$('#pins',STAGE);MD.forEach((m,i)=>{const b=document.createElement('button');b.className='pin';b.dataset.act='pick';b.dataset.arg=i;b.setAttribute('aria-label',m.nm);b.innerHTML='<i></i><b></b>';pinsEl.append(b)});
+function frame(ms){requestAnimationFrame(frame);if(!GL||!STAGE.isConnected)return;
+ const t=ms/1000,dt=Math.min(.05,t-(Y.last||t)),cm=calm();Y.last=t;
+ if(Y.auto&&!cm)Y.yaw+=dt*.45;if(Y.target!==null){Y.yaw+=(Y.target-Y.yaw)*Math.min(1,dt*6);if(Math.abs(Y.target-Y.yaw)<.002)Y.target=null}
+ Y.zo+=(Y.zoT-Y.zo)*Math.min(1,dt*(cm?30:3));Y.ex+=(Y.exT-Y.ex)*Math.min(1,dt*(cm?30:4));Y.fk+=(Y.fkT-Y.fk)*Math.min(1,dt*(cm?30:4));Y.zoom+=(Y.zoomT-Y.zoom)*Math.min(1,dt*8);
+ const home=route==='home',amp=[],hc=[],rc=[],ac=hexRGB(ST.set.ac);
+ for(let i=0;i<9;i++){amp.push(motorAmp(i,t));const f=R.fault[i],pl=.65+.35*Math.sin(t*5);hc.push(f===2?[.92,.32,.28]:f===1?[.95,.72,.3]:null);
+  rc.push(f===2?{c:[.86,.22,.2],a:pl}:f===1?{c:[.9,.6,.1],a:pl}:home&&i===Y.sel?{c:ac,a:.95}:null)}
+ const pts=GL.render({t,yaw:Y.yaw,zoom:Y.zoom,zo:Y.zo,ex:Y.ex,xr:Y.xr,fk:home?Y.fk:0,focus:home?Y.sel:-1,amp,hc,rc,shake:!cm,pulse:home&&Y.fk>.5&&!cm?Y.sel:-1});
+ if(!pts)return;
+ const W=STAGE.clientWidth,H=STAGE.clientHeight;
+ $('#vhint').textContent=Y.exT>.5?'MODUL DICOPOT':Y.zoT>.5?'RESLETING TERBUKA':Math.cos(Y.yaw)>.7?'TAMPAK DEPAN':Math.cos(Y.yaw)<-.7?'TAMPAK BELAKANG':'TAMPAK SAMPING';
+ if(home)$$('.pin').forEach((p,i)=>{const q=pts[i],vis=q.nz>.18&&q.x>0&&q.x<W&&q.y>0&&q.y<H;p.style.display=vis?'':'none';if(!vis)return;p.style.left=q.x+'px';p.style.top=q.y+'px';p.classList.toggle('l',q.x>W-130);p.classList.toggle('on',i===Y.sel);const f=R.fault[i];p.classList.toggle('bd',f===2);p.classList.toggle('wn',f===1)})}
+/* ---- fast loop: calibration ---- */
+setInterval(()=>{if(route!=='calib')return;const r=readRaw((performance.now()-R.t0)/1000);R.neckRaw=r.neck;R.backRaw=r.back;R.hrRaw=r.hr;updPosture();
+ const v={'c-neck':f1(r.neck)+'°','c-back':f1(r.back)+'°','c-hr':Math.round(r.hr)+' bpm'};$$('[data-v^="c-"]').forEach(e=>{e.textContent=v[e.dataset.v]});
+ const c=R.cal;if(c.phase===1){c.samples.push([r.neck,r.back,r.hr]);const el=(performance.now()-c.t0)/1000;const pg=$('#cal-prog');if(pg)pg.style.width=Math.min(100,el/8*100)+'%';const ct=$('#cal-count');if(ct)ct.textContent=Math.max(0,Math.ceil(8-el));
+  const lv=$('#cal-live');if(lv&&c.samples.length>5){const sd=stat(c.samples.map(s=>s[0]))[1];lv.textContent='Kestabilan: '+(sd<1.5?'baik':'terlalu banyak gerak')}
+  if(el>=8){const n=stat(c.samples.map(s=>s[0])),b=stat(c.samples.map(s=>s[1])),h=stat(c.samples.map(s=>s[2]));c.res={neck:n[0],back:b[0],hr:h[0],sdN:n[1],sdB:b[1],n:c.samples.length,ok:n[1]<1.5&&b[1]<1.5};c.phase=2;renderView(true)}}},100);
+/* ---- boot ---- */
+applyLook();
+setInterval(tick,500);setInterval(()=>{tipI++;$('#tipbar').innerHTML=tipHTML()},12000);
+$('#tipbar').innerHTML=tipHTML();
+setRoute(location.hash.slice(1)||'welcome');
+requestAnimationFrame(frame);
+
+</script>
+
+</body></html>
